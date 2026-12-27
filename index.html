@@ -207,7 +207,7 @@
     .mo-top { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; }
     .mo-id { font-weight:700; font-size:17px; color:var(--gd); }
     .mo-date { font-size:12.5px; color:var(--mute); }
-    .mo-items { font-size:14.5px; color:var(--ink); line-height:1.65; margin:8px 0; padding:9px 0; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); }
+    .mo-items { font-size:15.5px; font-weight:500; color:var(--ink); line-height:1.7; margin:9px 0; padding:10px 0; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); }
     .mo-tot { display:flex; justify-content:space-between; align-items:center; font-size:14.5px; font-weight:700; color:var(--ink); margin-bottom:11px; }
     .mo-acts { display:flex; gap:8px; }
     .mo-btn-wa { flex:1; padding:10px 12px; border-radius:10px; background:#e9f8ee; border:1px solid #b6ebc6; color:#15803d; font-weight:700; font-size:13.5px; text-align:center; }
@@ -245,7 +245,7 @@
     .m-desc { font-size:15px; color:#4b554e; line-height:1.65; margin:8px 0 14px; white-space:pre-line; }
     .var-box { margin:5px 0; }
     .var-lbl { font-size:12px; font-weight:700; margin-bottom:4px; display:block; color:var(--ink); }
-    .chips { display:flex; flex-wrap:wrap; gap:5px; }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; }
     .chip { padding:5px 10px; border-radius:9px; border:1.5px solid var(--line); background:#fff; font-size:12px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:4px; line-height:1.25; }
     .chip.on { border-color:var(--g); background:#eaf6dc; color:var(--gd); }
     .chip .add-chk { display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px; border-radius:4px; border:1.5px solid #b5c4b0; font-size:10px; line-height:1; background:#fff; color:#fff; }
@@ -295,6 +295,7 @@
     .ci-confirm button { flex:1; padding:9px 12px; border-radius:9px; font-weight:700; font-size:13.5px; text-align:center; }
     .pf { margin-top:14px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px; }
     .pf label { display:block; font-size:12.5px; font-weight:700; margin-bottom:3px; }
+    .pf input, .pf textarea, .pf select { scroll-margin-top: 34px; }
     .pf input, .pf textarea, .pf select { width:100%; font-family:inherit; font-size:14px; padding:9px 11px; border-radius:10px; border:1px solid var(--line); background:var(--bg); }
     .err { font-size:11.5px; color:var(--red); font-weight:600; display:none; margin-top:2px; }
     .err.show { display:block; }
@@ -676,6 +677,13 @@
     html.dark .var-box.req-err { background:#2d1417; border-color:#f87171 !important; }
     html.dark .var-req-tag.req { background:#3a191c; color:#fca5a5; }
     html.dark .var-req-tag.opt { background:#1d281f; color:var(--mute); }
+
+    /* Balanced thumb-friendly option buttons + clearer headings & description */
+    .var-lbl { font-size:15px !important; font-weight:700 !important; margin-bottom:7px !important; }
+    .m-desc { font-size:15.5px !important; line-height:1.65 !important; }
+    .chip { padding:7.5px 13px !important; border-radius:10px !important; font-size:13.5px !important; font-weight:600 !important; min-height:37px !important; gap:6px !important; }
+    #aChips .chip { padding:9px 14px !important; font-size:13.8px !important; min-height:41px !important; border-radius:11px !important; line-height:1.35 !important; }
+    .chip .add-chk { width:17px !important; height:17px !important; border-radius:5px !important; font-size:11px !important; flex:0 0 17px !important; }
   </style>
 </head>
 <body>
@@ -928,6 +936,10 @@
     function bnToEn(s) { const m = {"০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9"}; return String(s||"").replace(/[০-৯]/g, d=>m[d]).replace(/\D/g,""); }
     function money(n) { return "৳" + Number(n || 0); }
     function openWa(msg) { window.open(`https://wa.me/${String(settings.whatsapp_number||"8801581834535").replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`, "_blank", "noopener"); }
+    function getVarImgMap(p) {
+      if (p && p.variant_images && typeof p.variant_images === "object") return p.variant_images;
+      try { const all = JSON.parse(localStorage.getItem("sv_var_imgs") || "{}"); return all[String(p?.code)] || {}; } catch(_) { return {}; }
+    }
     function hasVariants(p) {
       return (Array.isArray(p.simple_variants) && p.simple_variants.length > 0)
         || (Array.isArray(p.priced_variants) && p.priced_variants.length > 0)
@@ -950,6 +962,16 @@
     }
 
     async function initData() {
+      // Instant paint from local cache (stale-while-revalidate for fast repeat loads)
+      try {
+        const cached = JSON.parse(localStorage.getItem("sv_store_cache_v1") || "null");
+        if (cached && Array.isArray(cached.products) && cached.products.length && !allProducts.length) {
+          if (cached.settings) settings = { ...settings, ...cached.settings };
+          allProducts = cached.products;
+          products = allProducts.filter(x => x.is_visible !== false);
+          applySettings(); fitSortWidth(); renderCats(); renderGrid(); renderRecent(); updateBadge(false); updateFavBadge();
+        }
+      } catch(_) {}
       try {
         const [{ data: s, error: se }, { data: p, error: pe }] = await Promise.all([
           db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
@@ -966,6 +988,8 @@
         renderGrid();
         renderRecent();
         updateBadge(false);
+        updateFavBadge();
+        try { localStorage.setItem("sv_store_cache_v1", JSON.stringify({ ts: Date.now(), settings, products: allProducts })); } catch(_) {}
         // Direct link ?p=CODE support
         const urlP = new URLSearchParams(window.location.search).get("p");
         if (urlP && products.some(x => String(x.code) === urlP)) openModal(urlP);
@@ -1154,10 +1178,10 @@
     }
     function scrollToShop() {
       const shop = document.getElementById("shop");
-      const hdr = document.querySelector(".hdr");
+      const hdr = document.getElementById("siteHdr") || document.querySelector(".hdr");
       if (!shop) return;
-      const offset = (hdr ? hdr.getBoundingClientRect().height : 110) + 10;
-      const y = shop.getBoundingClientRect().top + window.scrollY - offset;
+      const hdrH = hdr ? Math.ceil(hdr.getBoundingClientRect().height) : 110;
+      const y = shop.getBoundingClientRect().top + window.scrollY - hdrH + 2;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
     }
 
@@ -1352,13 +1376,15 @@
       renderLb();
       try { history.pushState({ svLb: true }, ""); lbHistoryPushed = true; } catch(_) {}
     }
+    let ignoreNextPop = false;
     function closeLb(fromPop = false) {
       const el = document.getElementById("lb");
       if (!el.classList.contains("on")) return;
       el.classList.remove("on");
       if (!fromPop && lbHistoryPushed) {
         lbHistoryPushed = false;
-        try { history.back(); } catch(_) {}
+        ignoreNextPop = true;
+        try { history.back(); } catch(_) { ignoreNextPop = false; }
       } else if (fromPop) {
         lbHistoryPushed = false;
       }
@@ -1370,6 +1396,7 @@
     let allowSiteExit = false;
     try { history.replaceState({ svGuard: true }, ""); history.pushState({ svRoot: true }, ""); } catch(_) {}
     window.addEventListener("popstate", () => {
+      if (ignoreNextPop) { ignoreNextPop = false; return; }
       if (allowSiteExit) { allowSiteExit = false; return; }
       const lb = document.getElementById("lb");
       if (lb && lb.classList.contains("on")) { closeLb(true); try { history.pushState({ svRoot: true }, ""); } catch(_) {} return; }
@@ -1664,6 +1691,15 @@
           </div>
         </div>
       </div>`;
+      if (/UCBrowser/i.test(navigator.userAgent)) {
+        const htmlDoc = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Memo-${esc(o.order_code)}</title><link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet"></head><body style="margin:12px;background:#fff">${document.getElementById("printArea").innerHTML}</body></html>`;
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([htmlDoc], { type: "text/html;charset=utf-8" }));
+        a.download = `SafeVolt-Memo-${o.order_code}.html`;
+        a.click();
+        toast("UC Browser-এ মেমো ফাইল হিসেবে ডাউনলোড হয়েছে! PDF করতে Chrome-এ খুলুন।");
+        return;
+      }
       window.print();
     }
     function openMyOrders() {
@@ -1753,11 +1789,11 @@ ${formatOrderItems(o.items || [])}
             <h3>${esc(p.name)}</h3>
             <button class="m-close" id="mClose" aria-label="বন্ধ করুন">×</button>
           </div>
-          <div class="m-price num" id="mPrice">${money(getUnit())} × ${qty} = ${money(getUnit() * qty)}</div>
-          ${aOpts.length ? `<button type="button" class="addon-jump" id="aoJump">↓ ${aOpts.length}টি অতিরিক্ত অপশন আছে (ঐচ্ছিক)</button>` : ""}
-          ${sVars.length ? `<div class="var-box" id="sVarBox"><span class="var-lbl">${esc(p.variant_label || "কালার / ধরন")}:<span class="var-req-tag ${sReq?"req":"opt"}">${sReq?"অবশ্যই বেছে নিন":"ঐচ্ছিক"}</span></span><div class="chips" id="sChips">${sVars.map(v=>`<button type="button" class="chip" data-sv="${esc(v)}">${esc(v)}</button>`).join("")}</div><div class="var-err-msg">অনুগ্রহ করে একটি অপশন সিলেক্ট করুন।</div></div>` : ""}
-          ${pVars.length ? `<div class="var-box" id="pVarBox"><span class="var-lbl">${esc(p.priced_label || "অপশন")}:<span class="var-req-tag ${pReq?"req":"opt"}">${pReq?"অবশ্যই বেছে নিন":"ঐচ্ছিক"}</span></span><div class="chips" id="pChips">${pVars.map((v,i)=>`<button type="button" class="chip" data-pv="${i}">${esc(v.label)} (${money(v.price)})</button>`).join("")}</div><div class="var-err-msg">অনুগ্রহ করে একটি অপশন সিলেক্ট করুন।</div></div>` : ""}
-          ${aOpts.length ? `<div class="var-box" id="aoBox"><span class="var-lbl">${esc(p.addon_label || "অতিরিক্ত অপশন (ঐচ্ছিক)")}:</span><div class="chips" id="aChips">${aOpts.map((v,i)=>{ const lk = !!v.locked; return `<button type="button" class="chip${lk?" on locked":""}" data-ao="${i}"><span class="add-chk">${lk?"🔒":"✓"}</span>${esc(v.label)} <span class="num" style="color:var(--gd)">(+${money(v.price)})</span>${lk?` <small style="font-size:10px;opacity:.8">(বিল্ট-ইন)</small>`:""}</button>`; }).join("")}</div></div>` : ""}
+          <div class="m-price num" id="mPrice"></div>
+          ${aOpts.length ? `<button type="button" class="addon-jump" id="aoJump">↓ ${aOpts.length}টি অতিরিক্ত অপশন আছে</button>` : ""}
+          ${sVars.length ? `<div class="var-box" id="sVarBox"><span class="var-lbl">${esc(p.variant_label || "কালার / ধরন")}:</span><div class="chips" id="sChips">${sVars.map(v=>`<button type="button" class="chip" data-sv="${esc(v)}">${esc(v)}</button>`).join("")}</div><div class="var-err-msg">অনুগ্রহ করে একটি অপশন সিলেক্ট করুন।</div></div>` : ""}
+          ${pVars.length ? `<div class="var-box" id="pVarBox"><span class="var-lbl">${esc(p.priced_label || "অপশন")}:</span><div class="chips" id="pChips">${pVars.map((v,i)=>`<button type="button" class="chip" data-pv="${i}">${esc(v.label)} (${money(v.price)})</button>`).join("")}</div><div class="var-err-msg">অনুগ্রহ করে একটি অপশন সিলেক্ট করুন।</div></div>` : ""}
+          ${aOpts.length ? `<div class="var-box" id="aoBox"><span class="var-lbl">${esc(String(p.addon_label || "অতিরিক্ত অপশন").replace(/\s*\(ঐচ্ছিক\)\s*/g, ""))}:</span><div class="chips" id="aChips">${aOpts.map((v,i)=>{ const lk = !!v.locked; return `<button type="button" class="chip${lk?" on locked":""}" data-ao="${i}"><span class="add-chk">${lk?"🔒":"✓"}</span>${esc(v.label)} <span class="num" style="color:var(--gd)">(+${money(v.price)})</span>${lk?` <small style="font-size:10px;opacity:.8">(বিল্ট-ইন)</small>`:""}</button>`; }).join("")}</div></div>` : ""}
           <p class="m-desc">${esc(p.description || "মানসম্মত ও টেস্টেড পণ্য।")}</p>
           ${p.in_stock ? `<div class="buy"><div class="qty"><button id="mDec">−</button><input id="mQty" class="num" type="number" min="1" value="${qty}"/><button id="mInc">+</button></div><button id="mAdd" class="addbtn" style="flex:1">${curInCart() ? "আপডেট করুন" : "কার্টে যোগ করুন"}</button></div>` : `<button class="addbtn" disabled>স্টক শেষ</button>`}
           <div class="m-act-row">
@@ -1769,14 +1805,21 @@ ${formatOrderItems(o.items || [])}
       const upd = () => {
         const qEl = document.getElementById("mQty");
         if (qEl) qEl.value = qty;
+        const base = getBaseUnit();
         const aSum = getAddonSum();
-        const unit = getUnit();
-        document.getElementById("mPrice").textContent = aSum > 0
-          ? `${money(getBaseUnit())} + ${money(aSum)} = ${money(unit)} × ${qty} = ${money(unit * qty)}`
-          : `${money(unit)} × ${qty} = ${money(unit * qty)}`;
+        const unit = base + aSum;
+        const total = unit * qty;
+        const priceEl = document.getElementById("mPrice");
+        if (priceEl) {
+          if (aSum > 0 && qty > 1) priceEl.textContent = `(${money(base)} + ${money(aSum)}) × ${qty} = ${money(total)}`;
+          else if (aSum > 0) priceEl.textContent = `${money(base)} + ${money(aSum)} = ${money(unit)}`;
+          else if (qty > 1) priceEl.textContent = `${money(base)} × ${qty} = ${money(total)}`;
+          else priceEl.textContent = money(base);
+        }
         const addEl = document.getElementById("mAdd");
         if (addEl) addEl.textContent = curInCart() ? "আপডেট করুন" : "কার্টে যোগ করুন";
       };
+      upd();
       document.getElementById("mw").classList.add("on"); syncScrollLock();
       const closeProductModal = () => {
         const mwEl = document.getElementById("mw");
@@ -1973,12 +2016,18 @@ ${formatOrderItems(o.items || [])}
     function validateForm() {
       const nEl = document.getElementById("cName"), pEl = document.getElementById("cPhone"), aEl = document.getElementById("cAddr");
       const name = nEl.value.trim(), phone = bnToEn(pEl.value), addr = aEl.value.trim();
-      let ok = true;
-      const chk = (el, id, bad) => { document.getElementById(id).classList.toggle("show", bad); el.classList.remove("shake"); if(bad){void el.offsetWidth;el.classList.add("shake");ok=false;} };
+      let ok = true, firstBad = null;
+      const chk = (el, id, bad) => {
+        document.getElementById(id).classList.toggle("show", bad);
+        el.classList.remove("shake");
+        if (bad) { void el.offsetWidth; el.classList.add("shake"); ok = false; if (!firstBad) firstBad = el; }
+      };
       chk(nEl,"errName",!name); chk(pEl,"errPhone",phone.length!==11||!phone.startsWith("01")); chk(aEl,"errAddr",!addr);
       if (!ok) {
-        const pb = document.querySelector(".panelBody");
-        if (pb) pb.scrollTo({ top: pb.scrollHeight, behavior: "smooth" });
+        if (firstBad) {
+          firstBad.scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(() => { try { firstBad.focus({ preventScroll: true }); } catch(_) {} }, 220);
+        }
         return null;
       }
       return { name, phone, area: document.getElementById("cArea").value, addr, pay: document.getElementById("cPay").value, trx: document.getElementById("cTrx").value.trim() };
@@ -2320,6 +2369,7 @@ ${formatOrderItems(o.items || [])}
       document.querySelectorAll(SV_DD_SEL).forEach(enhanceSvSelect);
     }
     syncSvSelects();
+    updateFavBadge();
 
     initData();
   </script>
