@@ -734,6 +734,61 @@
     html.dark .profit-bar.loss { background:#3a191c; border-color:#5c2329; color:#fca5a5; }
     html.dark .calc-hist-card, html.dark .ao-lock-lbl, html.dark .pick-item-btn { background:#0d140f; border-color:var(--line); color:var(--ink); }
     html.dark .pick-item-btn:hover { background:#1d2e20; border-color:var(--g2); }
+
+    /* === ERP / Inventory / Monthly Accounting Styles === */
+    .month-rem-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1.5px solid #fcd34d; color:#92400e; border-radius:14px; padding:10px 14px; margin-bottom:12px; font-size:13px; font-weight:600; }
+    html.dark .month-rem-bar { background:#2a2210; border-color:#785a14; color:#fde68a; }
+    .erp-kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:10px; }
+    @media(min-width:600px){ .erp-kpis { grid-template-columns:repeat(4,1fr); } }
+    .erp-kpi { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+    .erp-kpi small { display:block; font-size:11px; color:var(--mute); font-weight:600; margin-bottom:2px; }
+    .erp-kpi b { font-size:16.5px; color:var(--gd); display:block; }
+    .erp-kpi.loss b { color:#dc2626; }
+    .erp-kpi.warn b { color:#d97706; }
+    html.dark .erp-kpi { background:#101912; border-color:var(--line); }
+    html.dark .erp-kpi b { color:#9ae06e; }
+    html.dark .erp-kpi.loss b { color:#f87171; }
+    html.dark .erp-kpi.warn b { color:#fbbf24; }
+    .adm-price-cell { display:flex; align-items:baseline; justify-content:flex-end; gap:6px; flex-wrap:nowrap; white-space:nowrap; }
+    .adm-cost-mini { font-size:10.5px; font-weight:600; color:var(--mute); background:var(--bg); border:1px solid var(--line); padding:1px 5px; border-radius:6px; }
+    .adm-cost-mini.miss { color:#b45309; background:#fef3c7; border-color:#fde68a; }
+    html.dark .adm-cost-mini { background:#152017; color:#9bb09e; border-color:var(--line); }
+    html.dark .adm-cost-mini.miss { background:#2a2210; color:#fcd34d; border-color:#785a14; }
+    .ao-fin-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--bg); border:1px dashed var(--line); border-radius:10px; padding:7px 9px; margin-top:6px; }
+    .ao-fin-in { display:flex; align-items:center; gap:5px; flex:1; min-width:165px; }
+    .ao-fin-in input { width:82px; padding:4px 7px; font-size:12px; }
+    .ao-prof-pill { font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:999px; background:#e7f5dc; color:var(--gd); white-space:nowrap; }
+    .ao-prof-pill.loss { background:#fee2e2; color:#b91c1c; }
+    .ao-prof-pill.miss { background:#fef3c7; color:#92400e; }
+    .ao-stk-pill { font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:999px; background:#e0f2fe; color:#0369a1; white-space:nowrap; }
+    html.dark .ao-fin-bar { background:#0f1711; border-color:var(--line); }
+    html.dark .ao-prof-pill { background:#1b3114; color:#9ae06e; }
+    html.dark .ao-prof-pill.loss { background:#351515; color:#f87171; }
+    html.dark .ao-prof-pill.miss { background:#2d2410; color:#fcd34d; }
+    html.dark .ao-stk-pill { background:#0f2738; color:#7dd3fc; }
+    .calc-item-card { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:9px; margin-bottom:8px; position:relative; display:flex; flex-direction:column; gap:7px; }
+    .calc-item-top { display:flex; gap:6px; align-items:center; }
+    .calc-item-bot { display:grid; grid-template-columns:68px 1fr auto; gap:6px; align-items:center; }
+    .calc-pm-tgl { display:flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fff; }
+    .calc-pm-tgl button { border:0; background:transparent; padding:5px 7px; font-size:11px; font-weight:700; color:var(--mute); cursor:pointer; white-space:nowrap; }
+    .calc-pm-tgl button.on { background:var(--gd); color:#fff; }
+    html.dark .calc-item-card { background:#0f1711; border-color:var(--line); }
+    html.dark .calc-pm-tgl { background:#152017; border-color:var(--line); }
+    html.dark .calc-pm-tgl button.on { background:#2d7d09; color:#fff; }
+    .calc-ac-wrap { position:relative; flex:1; min-width:0; }
+    .calc-ac-list { position:absolute; left:0; right:0; top:100%; z-index:45; background:#fff; border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 26px rgba(0,0,0,.14); max-height:210px; overflow-y:auto; margin-top:3px; }
+    .calc-ac-item { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border:0; border-bottom:1px solid var(--line); background:transparent; text-align:left; font-size:12.5px; color:var(--ink); cursor:pointer; }
+    .calc-ac-item:last-child { border-bottom:0; }
+    .calc-ac-item:hover { background:#f0f8eb; }
+    html.dark .calc-ac-list { background:#141e16; border-color:var(--line); }
+    html.dark .calc-ac-item:hover { background:#1e2f21; }
+    .calc-link-badge { font-size:11px; color:var(--gd); font-weight:700; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .calc-add-bottom { display:flex; justify-content:flex-end; margin-top:2px; }
+    .calc-sync-btn { border:1px solid #b7dfa0; background:#e7f5dc; color:var(--gd); border-radius:7px; padding:3px 7px; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    .calc-sync-btn.done { background:#dcfce7; color:#166534; border-color:#86efac; }
+    html.dark .calc-sync-btn { background:#1b3114; color:#9ae06e; border-color:#2f5c20; }
+    .calc-res-tbl { width:100%; border-collapse:collapse; font-size:11.5px; margin-top:8px; }
+    .calc-res-tbl th, .calc-res-tbl td { padding:5px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
   </style>
   <style>
     body { margin:0; background:#f1f5ef; }
@@ -777,8 +832,22 @@
       </div>
 
       <div class="adm-body">
+        <div id="monthRemBar" class="month-rem-bar hidden"></div>
         <div id="apane-dash" class="adm-pane on">
           <div class="adm-kpis" id="admKpis"></div>
+          <div class="adm-card">
+            <div class="dash-head">
+              <b style="font-size:14.5px">📊 লাভ-ক্ষতি ও ইনভেস্ট হিসাব</b>
+              <div class="dash-pills" id="erpPeriodPills">
+                <button type="button" class="dash-pill on" data-ep="this_month">এই মাস</button>
+                <button type="button" class="dash-pill" data-ep="last_month">গত মাস</button>
+                <button type="button" class="dash-pill" data-ep="this_year">এই বছর</button>
+                <button type="button" class="dash-pill" data-ep="all">সব সময়</button>
+              </div>
+            </div>
+            <div class="erp-kpis" id="erpKpis"></div>
+            <div id="erpMissHint" style="font-size:11.5px;color:#b45309;margin-top:8px;font-weight:600"></div>
+          </div>
           <div class="adm-card">
             <div class="dash-head">
               <b style="font-size:14.5px">📈 সেলস চার্ট</b>
@@ -865,13 +934,14 @@
 
         <div id="apane-calc" class="adm-pane">
           <div class="adm-card" style="display:flex;flex-direction:column;gap:10px">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <b style="font-size:15px">🧮 ক্রয়-খরচ ও ল্যান্ডেড দাম ক্যালকুলেটর</b>
-              <button type="button" id="calcAddRow" class="adm-btn" style="background:#e7f5dc;color:var(--gd);padding:5px 10px;font-size:12px">+ আইটেম যোগ</button>
+            <b style="font-size:15px">🧮 ক্রয়-খরচ, ইনভেন্টরি ও লাভ ক্যালকুলেটর</b>
+            <div class="adm-grid2">
+              <div><label style="font-size:11.5px;font-weight:700">চার্ট / চালানের নাম</label><input id="calcTitle" class="adm-inp" placeholder="যেমন: ডিসেম্বর ব্যাটারি চালান" /></div>
+              <div><label style="font-size:11.5px;font-weight:700">মোট ডেলিভারি / অন্যান্য খরচ (৳)</label><input id="calcShip" type="number" min="0" class="adm-inp" placeholder="যেমন: 200" value="0" /></div>
             </div>
             <div class="adm-grid2">
-              <div><label style="font-size:11.5px;font-weight:700">চার্টের নাম (যেমন: চালান #১)</label><input id="calcTitle" class="adm-inp" placeholder="যেমন: ডিসেম্বর ব্যাটারি চালান" /></div>
-              <div><label style="font-size:11.5px;font-weight:700">মোট ডেলিভারি / অন্যান্য খরচ (৳)</label><input id="calcShip" type="number" min="0" class="adm-inp" placeholder="যেমন: 200" value="0" /></div>
+              <div><label style="font-size:11.5px;font-weight:700">সাপ্লায়ার নোট (ঐচ্ছিক)</label><input id="calcSupplier" class="adm-inp" placeholder="যেমন: পাটুয়াটুলী / আল-আমিন ভাই" /></div>
+              <div><label style="font-size:11.5px;font-weight:700">টার্গেট লাভ % (প্রস্তাবিত বিক্রয়মূল্য)</label><input id="calcMargin" type="number" min="0" max="500" class="adm-inp" placeholder="যেমন: 30" /></div>
             </div>
             <div>
               <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px">ডেলিভারি খরচ কীভাবে ভাগ হবে?</label>
@@ -881,11 +951,17 @@
               </div>
             </div>
             <div id="calcRows"></div>
+            <div class="calc-add-bottom">
+              <button type="button" id="calcAddRow" class="adm-btn" style="background:#e7f5dc;border:1px solid #b7dfa0;color:var(--gd);padding:7px 14px;font-size:12.5px">+ আইটেম যোগ</button>
+            </div>
             <div id="calcResultBox" class="inv-sum-box"></div>
-            <button type="button" id="calcSaveBtn" class="adm-btn adm-btn-g" style="padding:10px">💾 এই হিসাব চার্ট সেভ করুন</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="calcSyncAllBtn" class="adm-btn" style="flex:1;min-width:155px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;padding:10px">⇄ সব পণ্যে সিঙ্ক (স্টক + গড় কেনা)</button>
+              <button type="button" id="calcSaveBtn" class="adm-btn adm-btn-g" style="flex:1;min-width:155px;padding:10px">💾 চালান ও হিসাব সেভ করুন</button>
+            </div>
           </div>
           <div class="adm-card">
-            <b style="display:block;margin-bottom:8px">📂 সেভ করা ক্যালকুলেশন চার্ট</b>
+            <b style="display:block;margin-bottom:8px">📂 সেভ করা চালান ও ক্যালকুলেশন</b>
             <div id="calcHistory"></div>
           </div>
         </div>
@@ -954,32 +1030,57 @@
         </div>
 
         <div id="apane-seo" class="adm-pane">
+          <div class="adm-card" style="margin-bottom:10px">
+            <b style="font-size:13.5px;display:block;margin-bottom:6px">☁️ Google Drive সংযোগ (একবার সেভ করলেই হবে)</b>
+            <div style="display:flex;gap:8px">
+              <input id="asDriveUrl" class="adm-inp" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:0" />
+              <button type="button" id="asDriveSaveBtn" class="adm-btn" style="background:var(--bg);border:1px solid var(--line);color:var(--ink);white-space:nowrap">লিংক সেভ</button>
+            </div>
+          </div>
+
           <div class="adm-grid2">
-            <div class="adm-card">
-              <b>Google SEO Sitemap (`sitemap.xml`)</b>
-              <p style="font-size:12.5px;color:var(--mute);margin:6px 0 12px">লাইভ থাকা সব পণ্যের ডিরেক্ট লিংকসহ <code>sitemap.xml</code> ডাউনলোড করে GitHub-এ আপলোড ও Google Search Console-এ সাবমিট করুন।</p>
-              <button id="btnDlSitemap" class="adm-btn adm-btn-g">🗺️ sitemap.xml ডাউনলোড</button>
-            </div>
-            <div class="adm-card">
-              <b>JSON ব্যাকআপ ও ফুল রিস্টোর</b>
-              <p style="font-size:12.5px;color:var(--mute);margin:6px 0 10px">ব্যাকআপ JSON আপলোড করলে সব পণ্য (ছবি ও ভ্যারিয়েন্টসহ), অর্ডার ও সেটিংস একসাথে ফিরে আসবে।</p>
-              <input id="admJsonFile" type="file" accept=".json,application/json" style="font-size:12px;width:100%;margin-bottom:8px" />
-              <button id="admBackupBtn" class="adm-btn adm-btn-g">ব্যাকআপ ডাউনলোড</button>
-              <div id="admJsonSt" style="font-size:12px;font-weight:700;color:var(--gd);margin-top:6px"></div>
-            </div>
-            <div class="adm-card">
-              <b>☁️ Google Drive ব্যাকআপ (২টি আলাদা অপশন)</b>
-              <p style="font-size:12px;color:var(--mute);margin:6px 0 9px">আপনার আগের Apps Script লিংকটিতেই কাজ করবে—নতুন স্ক্রিপ্ট লাগবে না। দুটোই Google Drive-এর <b>SafeVolt-Backups</b> ফোল্ডারে আলাদা নামে সেভ হবে।</p>
-              <div style="display:flex;gap:8px;margin-bottom:9px">
-                <input id="asDriveUrl" class="adm-inp" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;min-width:0" />
-                <button type="button" id="asDriveSaveBtn" class="adm-btn" style="background:var(--bg);border:1px solid var(--line);color:var(--ink);white-space:nowrap">লিংক সেভ</button>
-              </div>
+            <!-- File 1: Monthly Ledger, Sales, Inventory & Cumulative Profit -->
+            <div class="adm-card" style="display:flex;flex-direction:column;gap:8px">
+              <b style="font-size:14.5px">📅 ফাইল ১: মাসিক হিসাব, সেলস ও ইনভেন্টরি</b>
+              <p style="font-size:12px;color:var(--mute);margin:0">ওই মাসের সব অর্ডার (বাতিলসহ), চালান/ইনভেন্টরি, প্রতি বিক্রির লাভ-ক্ষতি ও সারা জীবনের কিউমুলেটিভ লাভ-লস সামারি থাকবে।</p>
+              <input id="monthlyExpInp" type="month" class="adm-inp" />
+              <div id="monthlyExpMeta" style="font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.5"></div>
+              <div id="pendingMonthsBox" style="display:flex;gap:6px;flex-wrap:wrap"></div>
               <div style="display:flex;gap:8px;flex-wrap:wrap">
-                <button type="button" id="admDriveOrdersBtn" class="adm-btn" style="flex:1;min-width:155px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1">📦 শুধু অর্ডার ব্যাকআপ</button>
-                <button type="button" id="admDriveStoreBtn" class="adm-btn adm-btn-g" style="flex:1;min-width:155px">🛍️ পণ্য ও সেটিংস ব্যাকআপ</button>
+                <button type="button" id="btnMonthlyExp" class="adm-btn adm-btn-g" style="flex:1;min-width:130px">📥 ডাউনলোড</button>
+                <button type="button" id="btnMonthlyDrive" class="adm-btn" style="flex:1;min-width:130px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1">☁️ Drive-এ সেভ</button>
               </div>
-              <div id="admDriveSt" style="font-size:12px;font-weight:700;color:var(--gd);margin-top:8px"></div>
+              <div id="monthlyExpSt" style="font-size:12px;font-weight:700;color:var(--gd)"></div>
             </div>
+
+            <!-- File 2: Products & Website Settings -->
+            <div class="adm-card" style="display:flex;flex-direction:column;gap:8px">
+              <b style="font-size:14.5px">🛍️ ফাইল ২: পণ্য ও ওয়েবসাইট সেটিংস</b>
+              <p style="font-size:12px;color:var(--mute);margin:0">সব পণ্যের নাম, কোড, ছবি, ভ্যারিয়েন্ট, কেনা দাম, স্টক, নোট এবং ওয়েবসাইটের সব সেটিংস এক ফাইলে সেভ থাকবে।</p>
+              <div id="storeExpMeta" style="font-size:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;line-height:1.5"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button type="button" id="admBackupBtn" class="adm-btn adm-btn-g" style="flex:1;min-width:130px">📥 ডাউনলোড</button>
+                <button type="button" id="admDriveStoreBtn" class="adm-btn" style="flex:1;min-width:130px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1">☁️ Drive-এ সেভ</button>
+              </div>
+              <div id="admDriveSt" style="font-size:12px;font-weight:700;color:var(--gd)"></div>
+            </div>
+          </div>
+
+          <!-- Single Smart Import / Restore Box -->
+          <div class="adm-card" style="margin-top:10px">
+            <b style="font-size:14.5px;display:block;margin-bottom:4px">♻️ স্মার্ট ইম্পোর্ট / ফুল রিস্টোর</b>
+            <p style="font-size:12px;color:var(--mute);margin:0 0 10px">উপরের যেকোনো ফাইল (মাসিক হিসাব বা পণ্য ও সেটিংস—যতবার ইচ্ছা) এখানে আপলোড করুন। একই ফাইল বারবার দিলেও ডুপ্লিকেট হবে না, শুধু নতুন/মিসিং তথ্যগুলোই যোগ হবে।</p>
+            <input id="admJsonFile" type="file" accept=".json,application/json" style="font-size:12.5px;width:100%" />
+            <div id="admJsonSt" style="font-size:12px;font-weight:700;color:var(--gd);margin-top:8px"></div>
+          </div>
+
+          <!-- Compact Google SEO Sitemap Strip -->
+          <div class="adm-card" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <b style="font-size:13.5px">🗺️ Google SEO Sitemap</b>
+              <div style="font-size:11.5px;color:var(--mute)">লাইভ পণ্যের ডিরেক্ট লিংকসহ <code>sitemap.xml</code></div>
+            </div>
+            <button id="btnDlSitemap" class="adm-btn adm-btn-g" style="white-space:nowrap">sitemap.xml ডাউনলোড</button>
           </div>
         </div>
       </div>
@@ -1012,10 +1113,14 @@
         </div>
         <div style="border:1px dashed #b7dfa0;border-radius:12px;padding:10px;background:var(--bg);display:flex;flex-direction:column;gap:7px">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
-            <label style="font-size:12px;font-weight:700">ক্রয় দাম / কেনা দাম (৳) — শুধু অ্যাডমিনে</label>
+            <label style="font-size:12px;font-weight:700">ক্রয় দাম / কেনা দাম (৳) * — বাধ্যতামূলক</label>
             <button type="button" id="btnPickCalcCost" class="adm-btn" style="background:#e0f2fe;color:#0369a1;padding:4px 9px;font-size:11.5px">🧮 হিসাব থেকে নিন</button>
           </div>
-          <input id="apfCost" type="number" step="0.01" min="0" class="adm-inp" placeholder="ফাঁকা রাখা যাবে" />
+          <div class="adm-grid2">
+            <input id="apfCost" type="number" step="0.01" min="0.01" required class="adm-inp" placeholder="কেনা দাম লিখুন *" />
+            <input id="apfStockQty" type="number" step="1" min="0" class="adm-inp" placeholder="বর্তমান স্টক (পিস)" />
+          </div>
+          <small id="apfCostWarn" style="font-size:11px;color:#b91c1c;font-weight:600;display:none">⚠️ কেনা দাম দেওয়া বাধ্যতামূলক—যাতে মাসিক ও অর্ডারভিত্তিক লাভের হিসাব সবসময় নিখুঁত থাকে।</small>
           <div id="apfProfitBar" class="profit-bar hidden"></div>
         </div>
         <div class="adm-grid2">
@@ -1357,7 +1462,7 @@
       if (t==="cust") renderAdmCustomers();
       if (t==="calc") renderCalc();
       if (t==="sets") fillAdmSets();
-      if (t==="seo") { const inp = document.getElementById("asDriveUrl"); if (inp) inp.value = localStorage.getItem("sv_drive_backup_url") || ""; }
+      if (t==="seo") { const inp = document.getElementById("asDriveUrl"); if (inp) inp.value = localStorage.getItem("sv_drive_backup_url") || ""; if (typeof renderBackupMeta === "function") renderBackupMeta(); }
     }
     let dashDays = "7";
     function renderAdmDash() {
@@ -1370,6 +1475,8 @@
         ["লাইভ / হাইড পণ্য", `${allProducts.filter(p => p.is_visible !== false).length} / ${allProducts.filter(p => p.is_visible === false).length}`]
       ].map(([l, v]) => `<div class="adm-kpi"><small>${l}</small><b class="num">${v}</b></div>`).join("");
 
+      renderErpSummary();
+      checkMonthReminder();
       renderSalesChart(validOrders);
       renderBestSellers(validOrders);
 
@@ -1657,10 +1764,10 @@
       const rows = allProducts.filter(p => hasCat(p, sel.value) && (!q || p.name.toLowerCase().includes(q) || String(p.code).toLowerCase().includes(q)));
       document.getElementById("admProdTbody").innerHTML = rows.map(p => `
         <tr data-adm-row="${p.id}" style="cursor:pointer">
-          <td style="display:flex;align-items:center;gap:8px">${(p.images&&p.images[0])?`<img class="adm-img-thumb" src="${esc(p.images[0])}" loading="lazy"/>`:`<span class="adm-img-thumb" style="display:inline-flex;align-items:center;justify-content:center;background:var(--bg)">⚡</span>`}<div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:155px">${esc(p.name)}</b><span style="font-size:10.5px;color:var(--mute)">${p.is_visible!==false?"🟢 লাইভ":"🙈 হাইড"} • ${p.in_stock?"স্টক আছে":"শেষ"}</span></div></td>
+          <td style="display:flex;align-items:center;gap:8px">${(p.images&&p.images[0])?`<img class="adm-img-thumb" src="${esc(p.images[0])}" loading="lazy"/>`:`<span class="adm-img-thumb" style="display:inline-flex;align-items:center;justify-content:center;background:var(--bg)">⚡</span>`}<div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">${esc(p.name)}</b><span style="font-size:10.5px;color:var(--mute)">${p.is_visible!==false?"🟢 লাইভ":"🙈 হাইড"} • ${p.in_stock?"স্টক আছে":"শেষ"}${(()=>{const _m=getProdMeta(p);return _m.stock_qty!==null&&_m.stock_qty!==""?` (${_m.stock_qty} পিস)`:""})()}</span></div></td>
           <td class="num" style="white-space:nowrap">#${esc(p.code)}</td>
           <td class="num" style="white-space:nowrap">${p.popularity?`<b>#${p.popularity}</b>`:`<span style="color:var(--mute)">—</span>`}</td>
-          <td class="num" style="text-align:right;font-weight:700;color:var(--gd);white-space:nowrap">${displayPrice(p).prefix}${money(displayPrice(p).price)}</td>
+          <td class="num" style="text-align:right;white-space:nowrap"><div class="adm-price-cell">${(()=>{const _m=getProdMeta(p);const cp=_m.cost_price;return (cp!==null&&cp!==""&&Number(cp)>0)?`<span class="adm-cost-mini" title="গড় কেনা দাম">কেনা ৳${Number(cp).toFixed(2).replace(/\.00$/,"")}</span>`:`<span class="adm-cost-mini miss" title="কেনা দাম সেট করা হয়নি">কেনা নেই</span>`;})()}<span style="font-weight:700;color:var(--gd)">${displayPrice(p).prefix}${money(displayPrice(p).price)}</span></div></td>
         </tr>
         <tr id="admDet-${p.id}" class="hidden" style="background:var(--bg)">
           <td colspan="4" style="padding:10px 12px">
@@ -1776,6 +1883,7 @@
         (Array.isArray(p.addon_options) ? p.addon_options : []).forEach(v => addAoRow(v.label, v.price, !!v.locked));
         const _pm = getProdMeta(p);
         document.getElementById("apfCost").value = _pm.cost_price !== null && _pm.cost_price !== "" && _pm.cost_price !== undefined ? _pm.cost_price : "";
+        document.getElementById("apfStockQty").value = _pm.stock_qty !== null && _pm.stock_qty !== "" && _pm.stock_qty !== undefined ? _pm.stock_qty : "";
         document.getElementById("apfAdmNote").value = _pm.admin_note || "";
         document.getElementById("apfSvarReq").checked = !!_pm.svar_required;
         document.getElementById("apfPvarReq").checked = !!_pm.pvar_required;
@@ -1789,7 +1897,7 @@
         document.getElementById("apfId").value = "";
         document.getElementById("apfVisible").checked = true;
         document.getElementById("apfStock").checked = true;
-        document.getElementById("apfCost").value = ""; document.getElementById("apfAdmNote").value = ""; document.getElementById("apfSvarReq").checked = false; document.getElementById("apfPvarReq").checked = false; updateProfitBar();
+        document.getElementById("apfCost").value = ""; document.getElementById("apfStockQty").value = ""; document.getElementById("apfAdmNote").value = ""; document.getElementById("apfSvarReq").checked = false; document.getElementById("apfPvarReq").checked = false; updateProfitBar();
         selectedProdCats = [];
         admEditImgs = [];
         admVarImgMap = {};
@@ -1868,6 +1976,17 @@
             ${badge ? `<div style="margin-top:3px">${badge}</div>` : ""}
           </div>
           <div class="ao-items hidden" id="aoDet-${o.id}">${itemsTxt || "কোনো পণ্য তালিকা নেই।"}</div>
+          <div class="ao-fin-bar">
+            <div class="ao-fin-in">
+              <span style="font-size:11.5px;font-weight:700;white-space:nowrap">কুরিয়ার বিল ৳</span>
+              <input type="number" min="0" step="1" class="adm-inp" id="aoCour-${o.id}" value="${(()=>{const f=getOrdFin(o);return (f.courier_cost!==null&&f.courier_cost!==undefined&&f.courier_cost!=="")?f.courier_cost:"";})()}" placeholder="${Number(o.delivery_charge||0)}" />
+              <button type="button" class="adm-btn" data-aocsave="${o.id}" style="background:#e0f2fe;color:#0369a1;padding:4px 8px;font-size:11px;white-space:nowrap">সেভ</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+              ${(()=>{const f=getOrdFin(o);const hasSnap=!!(f.cost_snap||(Array.isArray(o.items)&&o.items.some(it=>it.unit_cost!==undefined&&it.unit_cost!==null)));return `${f.stock_deducted?`<span class="ao-stk-pill">স্টক কাটা ✓</span>`:""}${hasSnap?`<span class="ao-stk-pill" style="background:#e7f5dc;color:var(--gd)" title="ডেলিভারির সময়ের কেনা দাম লক করা">কেনা লক 🔒</span>`:""}`;})()}
+              ${(()=>{const pf=calcOrderProfit(o); if(o.status==="Cancelled") return `<span class="ao-prof-pill miss">বাতিল</span>`; if(!pf.complete) return `<span class="ao-prof-pill miss" title="কেনা দাম বাকি: ${esc(pf.missing.join(", "))}">কেনা দাম নেই — লাভ বাকি</span>`; return `<span class="ao-prof-pill ${pf.netProfit<0?"loss":""} num">${pf.netProfit>=0?"লাভ":"লস"}: ৳${Math.round(pf.netProfit)}</span>`;})()}
+            </div>
+          </div>
           <div class="ao-note-box">
             <input type="text" class="adm-inp" id="aoNote-${o.id}" value="${esc(getOrdNote(o))}" placeholder="📝 গোপন অর্ডার নোট..." />
             <button type="button" class="adm-btn" data-aonsave="${o.id}" style="background:#e7f5dc;color:var(--gd);padding:6px 10px;font-size:11.5px;white-space:nowrap">নোট সেভ</button>
@@ -1889,7 +2008,28 @@
         const open = det.classList.toggle("hidden") === false;
         if (lbl) lbl.textContent = lbl.textContent.replace(/[▾▴]/, open ? "▴" : "▾");
       });
-      document.querySelectorAll("[data-aost]").forEach(s => s.onchange = async () => { await db.from("orders").update({ status: s.value }).eq("id", Number(s.dataset.aost)); await loadAdmAll(); renderAdmOrds(); toast("স্ট্যাটাস আপডেট হয়েছে"); });
+      document.querySelectorAll("[data-aost]").forEach(s => s.onchange = async () => {
+        const oid = Number(s.dataset.aost);
+        const newSt = s.value;
+        const ord = admOrders.find(x => x.id === oid);
+        const oldSt = ord?.status;
+        await db.from("orders").update({ status: newSt }).eq("id", oid);
+        let stkMsg = "";
+        if (ord) stkMsg = await handleOrderStockTransition(ord, oldSt, newSt);
+        await loadAdmAll(); renderAdmOrds(); renderAdmDash();
+        toast(stkMsg ? `স্ট্যাটাস আপডেট • ${stkMsg}` : "স্ট্যাটাস আপডেট হয়েছে");
+      });
+      document.querySelectorAll("[data-aocsave]").forEach(b => b.onclick = async () => {
+        const id = Number(b.dataset.aocsave);
+        const o = admOrders.find(x => x.id === id);
+        const raw = (document.getElementById("aoCour-" + id)?.value || "").trim();
+        const val = raw === "" ? null : Math.max(0, Number(raw));
+        saveOrdFinLocal(o, { courier_cost: val });
+        const { error } = await db.from("orders").update({ courier_cost: val }).eq("id", id);
+        if (!error && o) o.courier_cost = val;
+        renderAdmOrds(); renderAdmDash();
+        toast("কুরিয়ার বিল ও লাভ আপডেট হয়েছে!");
+      });
       document.querySelectorAll("[data-aod]").forEach(b => b.onclick = () => {
         const delId = Number(b.dataset.aod);
         const o = admOrders.find(x => x.id === delId);
@@ -2116,6 +2256,18 @@
       }));
       setInvFormat("a4");
       renderInvRows();
+      const _isDel = o.status === "Delivered";
+      const _sBtn = document.getElementById("invSaveDbBtn");
+      if (_sBtn) {
+        _sBtn.disabled = _isDel;
+        _sBtn.style.opacity = _isDel ? "0.55" : "";
+        _sBtn.style.cursor = _isDel ? "not-allowed" : "";
+        _sBtn.textContent = _isDel ? "🔒 ডেলিভারি লকড" : "💾 অর্ডারে সেভ";
+        _sBtn.title = _isDel ? "এডিট করতে আগে অর্ডারের স্ট্যাটাস Delivered থেকে বদলে নিন" : "";
+      }
+      if (_isDel) {
+        toast("ℹ️ এই অর্ডারটি Delivered—এডিট সেভ লকড। শুধু প্রিন্ট/PDF করতে পারবেন।");
+      }
       document.getElementById("invMw").classList.add("on"); syncScrollLock();
     }
 
@@ -2184,6 +2336,10 @@
 
     async function saveInvoiceToOrder() {
       if (!invOrderId) return;
+      const _ordChk = admOrders.find(x => x.id === invOrderId);
+      if (_ordChk && _ordChk.status === "Delivered") {
+        return toast("⚠️ ডেলিভারি অবস্থায় অর্ডার এডিট করা যাবে না—আগে স্ট্যাটাস বদলে নিন!");
+      }
       const d = readInvFormData();
       const delNum = (d.del !== "" && d.del !== null && d.del !== undefined) ? Number(d.del || 0) : 0;
       const tot = Math.max(0, d.sub + delNum - d.disc);
@@ -2324,6 +2480,13 @@
         if (upErr) { btn.disabled = false; btn.textContent = "সেভ করুন"; return toast("ছবি আপলোড ব্যর্থ: " + upErr.message); }
         admEditImgs.push(db.storage.from("product-images").getPublicUrl(path).data.publicUrl);
       }
+      const _costRaw = (document.getElementById("apfCost").value || "").trim();
+      const _costVal = Number(_costRaw);
+      if (!_costRaw || isNaN(_costVal) || _costVal <= 0) {
+        btn.disabled = false; btn.textContent = "সেভ করুন";
+        document.getElementById("apfCost").focus();
+        return toast("⚠️ ক্রয় দাম / কেনা দাম (০-এর বেশি) দেওয়া বাধ্যতামূলক!");
+      }
       const payload = {
         code, cat: selectedProdCats.join(", "), name: document.getElementById("apfName").value.trim(),
         price: Number(document.getElementById("apfPrice").value), old_price: Number(document.getElementById("apfOld").value) || null,
@@ -2332,7 +2495,8 @@
         priced_label: document.getElementById("apfPricedLabel").value.trim() || "অপশন / প্যাকেজ", priced_variants: pricedVars,
         addon_label: document.getElementById("apfAddonLabel").value.trim() || "অতিরিক্ত অপশন (ঐচ্ছিক)", addon_options: addonOpts,
         description: document.getElementById("apfDesc").value.trim(), images: admEditImgs.slice(0, 3),
-        cost_price: document.getElementById("apfCost").value.trim() !== "" ? Number(document.getElementById("apfCost").value) : null,
+        cost_price: Number(document.getElementById("apfCost").value),
+        stock_qty: document.getElementById("apfStockQty").value.trim() !== "" ? Math.max(0, Math.round(Number(document.getElementById("apfStockQty").value))) : null,
         admin_note: document.getElementById("apfAdmNote").value.trim(),
         svar_required: document.getElementById("apfSvarReq").checked,
         pvar_required: document.getElementById("apfPvarReq").checked
@@ -2340,7 +2504,7 @@
       // Mirror meta locally so it works immediately even before running SQL upgrade
       try {
         const pmAll = JSON.parse(localStorage.getItem("sv_prod_meta") || "{}");
-        pmAll[String(code)] = { cost_price: payload.cost_price, admin_note: payload.admin_note, svar_required: payload.svar_required, pvar_required: payload.pvar_required };
+        pmAll[String(code)] = { cost_price: payload.cost_price, stock_qty: payload.stock_qty, admin_note: payload.admin_note, svar_required: payload.svar_required, pvar_required: payload.pvar_required };
         localStorage.setItem("sv_prod_meta", JSON.stringify(pmAll));
       } catch(_) {}
       const cleanVarImgs = {};
@@ -2352,8 +2516,8 @@
       } catch(_) {}
       payload.variant_images = cleanVarImgs;
       let { error } = id ? await db.from("products").update(payload).eq("id", Number(id)) : await db.from("products").insert(payload);
-      if (error && /(variant_images|cost_price|admin_note|svar_required|pvar_required)/.test(String(error.message || ""))) {
-        ["variant_images","cost_price","admin_note","svar_required","pvar_required"].forEach(k => delete payload[k]);
+      if (error && /(variant_images|cost_price|stock_qty|admin_note|svar_required|pvar_required)/.test(String(error.message || ""))) {
+        ["variant_images","cost_price","stock_qty","admin_note","svar_required","pvar_required"].forEach(k => delete payload[k]);
         ({ error } = id ? await db.from("products").update(payload).eq("id", id) : await db.from("products").insert(payload));
       }
       if (false) {
@@ -2471,18 +2635,23 @@
       // Support both direct backup object and Drive payload wrapper ({ data: { ... } })
       if (d && d.data && (d.data.products || d.data.orders || d.data.settings)) d = d.data;
 
+      const isMonthlyLedger = d?.type === "monthly_ledger";
       const rawProds = Array.isArray(d?.products) ? d.products : [];
-      const rawOrds = Array.isArray(d?.orders) ? d.orders : [];
+      const rawOrds = isMonthlyLedger ? (Array.isArray(d?.month_orders) ? d.month_orders : []) : (Array.isArray(d?.orders) ? d.orders : []);
       const rawSets = (d?.settings && typeof d.settings === "object") ? d.settings : null;
+      const rawLogsTop = isMonthlyLedger
+        ? (Array.isArray(d?.month_purchases) ? d.month_purchases : [])
+        : (Array.isArray(d?.purchase_logs) ? d.purchase_logs : []);
 
-      if (!rawProds.length && !rawOrds.length && !rawSets) {
-        st.textContent = "❌ এই ফাইলে রিস্টোর করার মতো কোনো পণ্য, অর্ডার বা সেটিংস পাওয়া যায়নি।";
+      if (!rawProds.length && !rawOrds.length && !rawSets && !rawLogsTop.length) {
+        st.textContent = "❌ এই ফাইলে রিস্টোর করার মতো কোনো পণ্য, অর্ডার, চালান বা সেটিংস পাওয়া যায়নি।";
         return;
       }
 
-      document.getElementById("admDelTitle").textContent = "ফুল রিস্টোর করবেন?";
-      document.getElementById("admDelMsg").textContent =
-        `এই ফাইলে পাওয়া গেছে — পণ্য: ${rawProds.length}টি, অর্ডার: ${rawOrds.length}টি, সেটিংস: ${rawSets ? "আছে" : "নেই"}। কনফার্ম করলে একই কোডের পণ্য/অর্ডার আপডেট হয়ে সব তথ্য ফিরে আসবে।`;
+      document.getElementById("admDelTitle").textContent = isMonthlyLedger ? `মাসিক লেজার (${d.month || ""}) মার্জ করবেন?` : "ফুল রিস্টোর করবেন?";
+      document.getElementById("admDelMsg").textContent = isMonthlyLedger
+        ? `মাস: ${d.month || "অজানা"} — অর্ডার: ${rawOrds.length}টি, চালান লগ: ${rawLogsTop.length}টি। যেগুলো আগেই আছে সেগুলো বাদ দিয়ে শুধু নতুনগুলো যোগ হবে (ডাবল হবে না)।`
+        : `এই ফাইলে পাওয়া গেছে — পণ্য: ${rawProds.length}টি, অর্ডার: ${rawOrds.length}টি, চালান: ${rawLogsTop.length}টি, সেটিংস: ${rawSets ? "আছে" : "নেই"}। কনফার্ম করলে ডুপ্লিকেট বাদ দিয়ে সব তথ্য ফিরে আসবে।`;
       const mw = document.getElementById("admDelMw");
       mw.classList.add("on"); syncScrollLock();
       document.getElementById("admDelNo").onclick = () => { mw.classList.remove("on"); syncScrollLock(); };
@@ -2516,8 +2685,9 @@
         if (rawProds.length) {
           const rows = rawProds.map(p => {
             const isLegacy = (p.old !== undefined || p.desc !== undefined || p.stock !== undefined) && p.old_price === undefined && p.description === undefined;
+            const codeStr = String(p.code || "").trim();
             const row = {
-              code: String(p.code || "").trim(),
+              code: codeStr,
               name: p.name || "Untitled",
               cat: p.cat === "Module" ? "Modules" : (p.cat || "Others"),
               price: Number(p.price) || 0,
@@ -2532,13 +2702,36 @@
               addon_label: p.addon_label || "",
               addon_options: Array.isArray(p.addon_options) ? p.addon_options : []
             };
+            if (p.variant_label) row.variant_label = p.variant_label;
+            if (p.priced_label) row.priced_label = p.priced_label;
             if (p.variant_images && typeof p.variant_images === "object") row.variant_images = p.variant_images;
+            if (p.cost_price !== undefined && p.cost_price !== null && p.cost_price !== "") row.cost_price = Number(p.cost_price);
+            if (p.stock_qty !== undefined && p.stock_qty !== null && p.stock_qty !== "") row.stock_qty = Number(p.stock_qty);
+            if (p.admin_note !== undefined && p.admin_note !== null) row.admin_note = String(p.admin_note);
+            if (p.svar_required !== undefined) row.svar_required = !!p.svar_required;
+            if (p.pvar_required !== undefined) row.pvar_required = !!p.pvar_required;
+            if (codeStr) {
+              setProdMetaLocal(codeStr, {
+                cost_price: row.cost_price ?? null,
+                stock_qty: row.stock_qty ?? null,
+                admin_note: row.admin_note || "",
+                svar_required: !!row.svar_required,
+                pvar_required: !!row.pvar_required
+              });
+              if (row.variant_images) {
+                try {
+                  const vm = JSON.parse(localStorage.getItem("sv_var_imgs") || "{}");
+                  vm[codeStr] = row.variant_images;
+                  localStorage.setItem("sv_var_imgs", JSON.stringify(vm));
+                } catch(_) {}
+              }
+            }
             return row;
           }).filter(x => x.code);
 
           let { error } = await db.from("products").upsert(rows, { onConflict: "code" });
-          if (error && String(error.message || "").includes("variant_images")) {
-            rows.forEach(r => delete r.variant_images);
+          if (error && /(variant_images|cost_price|stock_qty|admin_note|svar_required|pvar_required|variant_label|priced_label)/.test(String(error.message || ""))) {
+            rows.forEach(r => ["variant_images","cost_price","stock_qty","admin_note","svar_required","pvar_required","variant_label","priced_label"].forEach(k => delete r[k]));
             ({ error } = await db.from("products").upsert(rows, { onConflict: "code" }));
           }
           if (error) { st.textContent = "❌ পণ্য রিস্টোর ত্রুটি: " + error.message; return; }
@@ -2550,28 +2743,74 @@
         let oOk = 0;
         if (rawOrds.length) {
           const existingCodes = new Set(admOrders.map(x => String(x.order_code || "").trim()));
-          const ordRows = rawOrds.map(o => ({
-            order_code: String(o.order_code || "").trim(),
-            customer_name: o.customer_name || "",
-            customer_phone: o.customer_phone || "",
-            area: o.area || "inside",
-            address: o.address || "",
-            items: Array.isArray(o.items) ? o.items : [],
-            subtotal: Number(o.subtotal) || 0,
-            delivery_charge: Number(o.delivery_charge) || 0,
-            total: Number(o.total) || 0,
-            payment_method: o.payment_method || "COD",
-            trx_id: o.trx_id || "",
-            status: o.status || "Pending",
-            ...(o.created_at ? { created_at: o.created_at } : {})
-          })).filter(o => o.order_code && !existingCodes.has(o.order_code));
+          const ordRows = rawOrds.map(o => {
+            const oc = String(o.order_code || "").trim();
+            const itemsArr = Array.isArray(o.items) ? o.items : [];
+            if (oc) {
+              const snapArr = itemsArr.some(it => it.unit_cost !== undefined && it.unit_cost !== null)
+                ? itemsArr.map(it => (it.unit_cost !== undefined && it.unit_cost !== null) ? Number(it.unit_cost) : null)
+                : null;
+              saveOrdFinLocal({ order_code: oc }, {
+                courier_cost: o.courier_cost !== undefined ? o.courier_cost : null,
+                stock_deducted: !!o.stock_deducted,
+                ...(snapArr ? { cost_snap: snapArr } : {})
+              });
+              if (o.admin_note) {
+                try {
+                  const nAll = JSON.parse(localStorage.getItem("sv_ord_notes") || "{}");
+                  nAll[oc] = o.admin_note;
+                  localStorage.setItem("sv_ord_notes", JSON.stringify(nAll));
+                } catch(_) {}
+              }
+            }
+            const r = {
+              order_code: oc,
+              customer_name: o.customer_name || "",
+              customer_phone: o.customer_phone || "",
+              area: o.area || "inside",
+              address: o.address || "",
+              items: itemsArr,
+              subtotal: Number(o.subtotal) || 0,
+              delivery_charge: Number(o.delivery_charge) || 0,
+              total: Number(o.total) || 0,
+              payment_method: o.payment_method || "COD",
+              trx_id: o.trx_id || "",
+              status: o.status || "Pending",
+              ...(o.created_at ? { created_at: o.created_at } : {})
+            };
+            if (o.courier_cost !== undefined && o.courier_cost !== null && o.courier_cost !== "") r.courier_cost = Number(o.courier_cost);
+            if (o.stock_deducted !== undefined) r.stock_deducted = !!o.stock_deducted;
+            if (o.admin_note !== undefined && o.admin_note !== null) r.admin_note = String(o.admin_note);
+            return r;
+          }).filter(o => o.order_code && !existingCodes.has(o.order_code));
 
           if (ordRows.length) {
-            const { error } = await db.from("orders").insert(ordRows);
+            let { error } = await db.from("orders").insert(ordRows);
+            if (error && /(courier_cost|stock_deducted|admin_note)/.test(String(error.message || ""))) {
+              ordRows.forEach(r => { delete r.courier_cost; delete r.stock_deducted; delete r.admin_note; });
+              ({ error } = await db.from("orders").insert(ordRows));
+            }
             if (!error) { oOk = ordRows.length; notes.push(`${oOk}টি নতুন অর্ডার`); }
             else notes.push("অর্ডার ত্রুটি: " + error.message);
           } else {
             notes.push("সব অর্ডার আগেই আছে");
+          }
+        }
+
+        // 4. Restore Purchase / Calculator Logs if present
+        const rawLogs = rawLogsTop;
+        if (rawLogs.length) {
+          const curLogs = getCalcHistory();
+          const seenIds = new Set(curLogs.map(x => String(x.id || "")));
+          let addedLogs = 0;
+          rawLogs.forEach(l => {
+            if (!l || (l.id && seenIds.has(String(l.id)))) return;
+            curLogs.push(l); addedLogs++;
+          });
+          if (addedLogs > 0) {
+            curLogs.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+            saveCalcHistory(curLogs.slice(0, 120));
+            notes.push(`${addedLogs}টি চালান লগ`);
           }
         }
 
@@ -2584,8 +2823,43 @@
         toast("ফুল রিস্টোর সম্পন্ন হয়েছে!");
       };
     };
+    function buildStoreExportPayload() {
+      const enrichedProducts = allProducts.map(p => {
+        const pm = getProdMeta(p);
+        const vm = (typeof getVarImgMap === "function") ? getVarImgMap(p) : (p.variant_images || {});
+        return {
+          ...p,
+          cost_price: pm.cost_price,
+          stock_qty: pm.stock_qty,
+          admin_note: pm.admin_note,
+          svar_required: pm.svar_required,
+          pvar_required: pm.pvar_required,
+          variant_images: vm
+        };
+      });
+      return {
+        type: "store",
+        exported_at: new Date().toISOString(),
+        settings,
+        products: enrichedProducts
+      };
+    }
+    function recordStoreExport() {
+      try { localStorage.setItem("sv_last_store_exp", new Date().toISOString()); } catch(_) {}
+      if (typeof renderBackupMeta === "function") renderBackupMeta();
+    }
     document.getElementById("admBackupBtn").onclick = () => {
-      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify({ settings, products: allProducts, orders: admOrders }, null, 2)], { type:"application/json" })); a.download = "admin-data-backup.json"; a.click();
+      const payload = buildStoreExportPayload();
+      const day = new Date().toISOString().slice(0, 10);
+      const fn = `SafeVolt-Store-${day}.json`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = fn;
+      a.click();
+      recordStoreExport();
+      const st = document.getElementById("admDriveSt");
+      if (st) st.textContent = `✅ "${fn}" ডাউনলোড হয়েছে (${payload.products.length}টি পণ্য ও সেটিংস)।`;
+      toast("পণ্য ও সেটিংস ডাউনলোড হয়েছে!");
     };
 
 
@@ -2877,7 +3151,7 @@
           : `safe-volt-store-${nowStr}.json`;
         const data = isOrders
           ? { type: "orders", exported_at: new Date().toISOString(), orders: admOrders }
-          : { type: "store", exported_at: new Date().toISOString(), settings, products: allProducts };
+          : { type: "store", exported_at: new Date().toISOString(), settings, products: allProducts, purchase_logs: getCalcHistory() };
         await fetch(url, {
           method: "POST",
           mode: "no-cors",
@@ -2895,32 +3169,178 @@
         btnEl.textContent = defaultLbl;
       }
     }
-    const _drOrdBtn = document.getElementById("admDriveOrdersBtn");
-    if (_drOrdBtn) _drOrdBtn.onclick = () => sendDriveBackup("orders", _drOrdBtn, "📦 শুধু অর্ডার ব্যাকআপ");
     const _drStrBtn = document.getElementById("admDriveStoreBtn");
-    if (_drStrBtn) _drStrBtn.onclick = () => sendDriveBackup("store", _drStrBtn, "🛍️ পণ্য ও সেটিংস ব্যাকআপ");
+    if (_drStrBtn) _drStrBtn.onclick = async () => {
+      const url = (document.getElementById("asDriveUrl").value || localStorage.getItem("sv_drive_backup_url") || "").trim();
+      const st = document.getElementById("admDriveSt");
+      if (!url || !url.startsWith("https://script.google.com/")) return toast("আগে সঠিক Google Apps Script URL দিন!");
+      localStorage.setItem("sv_drive_backup_url", url);
+      _drStrBtn.disabled = true; _drStrBtn.textContent = "⏳ পাঠানো হচ্ছে...";
+      try {
+        const data = buildStoreExportPayload();
+        const nowStr = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+        const filename = `SafeVolt-Store-${nowStr}.json`;
+        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ filename, data }) });
+        recordStoreExport();
+        if (st) st.textContent = `✅ Drive-এর SafeVolt-Backups ফোল্ডারে "${filename}" পাঠানো হয়েছে!`;
+        toast("পণ্য ও সেটিংস Drive-এ পাঠানো হয়েছে!");
+      } catch (err) {
+        if (st) st.textContent = "❌ ব্যর্থ হয়েছে: " + (err?.message || "নেটওয়ার্ক ত্রুটি");
+      } finally {
+        _drStrBtn.disabled = false; _drStrBtn.textContent = "☁️ Drive-এ সেভ";
+      }
+    };
 
 
-    // === Product Meta (Cost Price, Admin Note, Required Flags) & Order Note helpers ===
+    // === Product Meta (Cost Price, Stock Qty, Admin Note, Required Flags) & Order Fin/Note helpers ===
     function getProdMeta(p) {
       let local = {};
       try { local = (JSON.parse(localStorage.getItem("sv_prod_meta") || "{}"))[String(p.code)] || {}; } catch(_) {}
       return {
         cost_price: (p.cost_price !== undefined && p.cost_price !== null) ? p.cost_price : (local.cost_price ?? null),
+        stock_qty: (p.stock_qty !== undefined && p.stock_qty !== null) ? p.stock_qty : (local.stock_qty ?? null),
         admin_note: (p.admin_note !== undefined && p.admin_note !== null && p.admin_note !== "") ? p.admin_note : (local.admin_note || ""),
         svar_required: (p.svar_required !== undefined && p.svar_required !== null) ? !!p.svar_required : !!local.svar_required,
         pvar_required: (p.pvar_required !== undefined && p.pvar_required !== null) ? !!p.pvar_required : !!local.pvar_required
       };
     }
+    function setProdMetaLocal(code, patch) {
+      try {
+        const all = JSON.parse(localStorage.getItem("sv_prod_meta") || "{}");
+        all[String(code)] = { ...(all[String(code)] || {}), ...patch };
+        localStorage.setItem("sv_prod_meta", JSON.stringify(all));
+      } catch(_) {}
+    }
     function getOrdNote(o) {
       if (o && o.admin_note) return o.admin_note;
       try { return (JSON.parse(localStorage.getItem("sv_ord_notes") || "{}"))[String(o?.order_code || o?.id)] || ""; } catch(_) { return ""; }
     }
+    function getOrdFin(o) {
+      let local = {};
+      try { local = (JSON.parse(localStorage.getItem("sv_ord_fin") || "{}"))[String(o?.order_code || o?.id)] || {}; } catch(_) {}
+      return {
+        courier_cost: (o && o.courier_cost !== undefined && o.courier_cost !== null) ? o.courier_cost : (local.courier_cost ?? null),
+        stock_deducted: (o && o.stock_deducted !== undefined && o.stock_deducted !== null) ? !!o.stock_deducted : !!local.stock_deducted,
+        cost_snap: Array.isArray(local.cost_snap) ? local.cost_snap : null
+      };
+    }
+    function saveOrdFinLocal(o, patch) {
+      try {
+        const key = String(o?.order_code || o?.id);
+        const all = JSON.parse(localStorage.getItem("sv_ord_fin") || "{}");
+        all[key] = { ...(all[key] || {}), ...patch };
+        localStorage.setItem("sv_ord_fin", JSON.stringify(all));
+      } catch(_) {}
+    }
+    function findProdByItem(it) {
+      if (!it) return null;
+      const code = String(it.code || "").trim();
+      if (code) {
+        const byCode = allProducts.find(p => String(p.code || "").trim() === code);
+        if (byCode) return byCode;
+      }
+      const nm = String(it.name || "").trim().toLowerCase();
+      if (nm) return allProducts.find(p => String(p.name || "").trim().toLowerCase() === nm) || null;
+      return null;
+    }
+    function calcOrderProfit(o) {
+      const items = Array.isArray(o.items) ? o.items : [];
+      const custDel = Number(o.delivery_charge || 0);
+      const fin = getOrdFin(o);
+      const courier = (fin.courier_cost !== null && fin.courier_cost !== undefined && fin.courier_cost !== "") ? Number(fin.courier_cost) : custDel;
+      const delSubsidy = courier - custDel;
+      const prodRev = Number(o.subtotal != null ? o.subtotal : items.reduce((s, r) => s + Number(r.price || 0) * Number(r.qty || 1), 0));
+      let costSum = 0;
+      const missing = [];
+      const snapArr = fin.cost_snap;
+      let isLocked = false;
+      items.forEach((it, idx) => {
+        // Priority: 1) Locked snapshot inside order item  2) Local locked snapshot array  3) Current product avg cost
+        let cp = null;
+        if (it.unit_cost !== undefined && it.unit_cost !== null && it.unit_cost !== "" && Number(it.unit_cost) > 0) {
+          cp = Number(it.unit_cost);
+          isLocked = true;
+        } else if (snapArr && snapArr[idx] !== undefined && snapArr[idx] !== null && Number(snapArr[idx]) > 0) {
+          cp = Number(snapArr[idx]);
+          isLocked = true;
+        } else {
+          const p = findProdByItem(it);
+          const m = p ? getProdMeta(p) : null;
+          if (m && m.cost_price !== null && m.cost_price !== undefined && m.cost_price !== "" && Number(m.cost_price) > 0) {
+            cp = Number(m.cost_price);
+          }
+        }
+        if (cp === null || cp <= 0) {
+          missing.push(it.name || it.code || "পণ্য");
+        } else {
+          costSum += cp * Number(it.qty || 1);
+        }
+      });
+      if (!items.length || missing.length) {
+        return { complete: false, missing: missing.length ? missing : ["পণ্য তালিকা নেই"], prodRev, custDel, courier, delSubsidy, costSum, netProfit: null };
+      }
+      return { complete: true, missing: [], locked: isLocked, prodRev, custDel, courier, delSubsidy, costSum, netProfit: prodRev - costSum - delSubsidy };
+    }
+    async function adjustProductStock(p, delta) {
+      if (!p || !delta) return;
+      const m = getProdMeta(p);
+      const cur = (m.stock_qty !== null && m.stock_qty !== undefined && m.stock_qty !== "") ? Number(m.stock_qty) : 0;
+      const next = Math.max(0, Math.round(cur + delta));
+      setProdMetaLocal(p.code, { stock_qty: next });
+      p.stock_qty = next;
+      const { error } = await db.from("products").update({ stock_qty: next }).eq("id", p.id);
+      if (error && !/stock_qty/.test(String(error.message || ""))) {
+        console.warn("Stock update warn:", error.message);
+      }
+    }
+    async function handleOrderStockTransition(ord, oldSt, newSt) {
+      const fin = getOrdFin(ord);
+      const items = Array.isArray(ord.items) ? ord.items : [];
+      if (newSt === "Delivered" && !fin.stock_deducted) {
+        let cnt = 0;
+        for (const it of items) {
+          const p = findProdByItem(it);
+          if (p) { await adjustProductStock(p, -Math.max(1, Number(it.qty || 1))); cnt++; }
+        }
+        // Snapshot current weighted-avg cost_price for each item at delivery moment
+        const snapItems = items.map(it => {
+          const p = findProdByItem(it);
+          const m = p ? getProdMeta(p) : null;
+          const cp = (it.unit_cost !== undefined && it.unit_cost !== null && Number(it.unit_cost) > 0)
+            ? Number(it.unit_cost)
+            : ((m && m.cost_price !== null && m.cost_price !== undefined && Number(m.cost_price) > 0) ? Number(m.cost_price) : null);
+          return cp !== null ? { ...it, unit_cost: cp } : { ...it };
+        });
+        const snapArr = snapItems.map(it => (it.unit_cost !== undefined && it.unit_cost !== null) ? Number(it.unit_cost) : null);
+        saveOrdFinLocal(ord, { stock_deducted: true, cost_snap: snapArr });
+        ord.stock_deducted = true;
+        ord.items = snapItems;
+        await db.from("orders").update({ stock_deducted: true, items: snapItems }).eq("id", ord.id);
+        return cnt ? `${cnt}টি পণ্যের স্টক কাটা ও কেনা দাম লক হয়েছে` : "কেনা দাম লক হয়েছে";
+      }
+      if (oldSt === "Delivered" && newSt !== "Delivered" && fin.stock_deducted) {
+        let cnt = 0;
+        for (const it of items) {
+          const p = findProdByItem(it);
+          if (p) { await adjustProductStock(p, Math.max(1, Number(it.qty || 1))); cnt++; }
+        }
+        const cleanItems = items.map(it => { const c = { ...it }; delete c.unit_cost; return c; });
+        saveOrdFinLocal(ord, { stock_deducted: false, cost_snap: null });
+        ord.stock_deducted = false;
+        ord.items = cleanItems;
+        await db.from("orders").update({ stock_deducted: false, items: cleanItems }).eq("id", ord.id);
+        return cnt ? `${cnt}টি পণ্যের স্টক ফেরত ও কেনা লক খোলা হয়েছে` : "";
+      }
+      return "";
+    }
+
     function updateProfitBar() {
       const bar = document.getElementById("apfProfitBar");
+      const warn = document.getElementById("apfCostWarn");
       if (!bar) return;
       const sp = Number(document.getElementById("apfPrice")?.value || 0);
       const cpRaw = (document.getElementById("apfCost")?.value || "").trim();
+      if (warn) warn.style.display = cpRaw === "" ? "block" : "none";
       if (!cpRaw || sp <= 0) { bar.classList.add("hidden"); return; }
       const cp = Number(cpRaw);
       const prof = sp - cp;
@@ -2934,23 +3354,262 @@
     document.getElementById("apfPrice")?.addEventListener("input", updateProfitBar);
     document.getElementById("apfCost")?.addEventListener("input", updateProfitBar);
 
-    // === Admin Cost / Landed Price Calculator ===
+    // === Monthly / Yearly ERP Accounting Summary & Reminder Banner ===
+    let erpPeriod = "this_month";
+    function ymKey(dateObj) {
+      const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+      if (isNaN(d.getTime())) return "";
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    }
+    function prevYmKey() {
+      const d = new Date();
+      d.setDate(1);
+      d.setMonth(d.getMonth() - 1);
+      return ymKey(d);
+    }
+    function formatYmBn(ym) {
+      if (!ym) return "";
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m - 1, 1).toLocaleDateString("bn-BD", { month: "long", year: "numeric" });
+    }
+    function matchesErpPeriod(isoOrTs, period) {
+      if (period === "all") return true;
+      const d = new Date(isoOrTs);
+      if (isNaN(d.getTime())) return false;
+      const now = new Date();
+      const ym = ymKey(d);
+      if (period === "this_month") return ym === ymKey(now);
+      if (period === "last_month") return ym === prevYmKey();
+      if (period === "this_year") return d.getFullYear() === now.getFullYear();
+      return true;
+    }
+    function computePeriodLedger(periodOrYm) {
+      const matchFn = /^\d{4}-\d{2}$/.test(periodOrYm)
+        ? (ts) => ymKey(ts) === periodOrYm
+        : (ts) => matchesErpPeriod(ts, periodOrYm);
+      const validOrders = admOrders.filter(o => o.status !== "Cancelled" && o.created_at && matchFn(o.created_at));
+      const logs = getCalcHistory().filter(l => matchFn(l.created_at || l.id));
+      const invest = logs.reduce((s, l) => s + Number(l.grandTotal ?? ((l.goodsTotal || 0) + Number(l.ship || 0))), 0);
+      const sales = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      let subsidy = 0, netProfit = 0, missOrds = 0;
+      validOrders.forEach(o => {
+        const pf = calcOrderProfit(o);
+        subsidy += pf.delSubsidy;
+        if (pf.complete) netProfit += pf.netProfit;
+        else missOrds++;
+      });
+      return { validOrders, logs, invest, sales, subsidy, netProfit, missOrds };
+    }
+    function renderErpSummary() {
+      const box = document.getElementById("erpKpis");
+      const hint = document.getElementById("erpMissHint");
+      if (!box) return;
+      const r = computePeriodLedger(erpPeriod);
+      box.innerHTML = [
+        ["ইনভেস্ট (চালান)", money(Math.round(r.invest)), ""],
+        ["মোট বিক্রি", money(Math.round(r.sales)), ""],
+        ["ডেলিভারি ভর্তুকি", (r.subsidy >= 0 ? "" : "-") + money(Math.round(Math.abs(r.subsidy))), r.subsidy > 0 ? "warn" : ""],
+        ["আসল নেট লাভ", money(Math.round(r.netProfit)), r.netProfit < 0 ? "loss" : ""]
+      ].map(([l, v, cls]) => `<div class="erp-kpi ${cls}"><small>${l}</small><b class="num">${v}</b></div>`).join("");
+      if (hint) {
+        hint.textContent = r.missOrds > 0
+          ? `⚠️ ${r.missOrds}টি অর্ডারের পণ্যে কেনা দাম নেই—তাই সেগুলো লাভের হিসাবে যোগ হয়নি।`
+          : (r.validOrders.length ? `✅ সব অর্ডারের কেনা দাম যুক্ত আছে (${r.validOrders.length}টি অর্ডার)।` : "");
+      }
+    }
+    document.querySelectorAll("[data-ep]").forEach(b => b.onclick = () => {
+      erpPeriod = b.dataset.ep;
+      document.querySelectorAll("[data-ep]").forEach(x => x.classList.toggle("on", x === b));
+      renderErpSummary();
+    });
+    function getExpMeta() {
+      try { return JSON.parse(localStorage.getItem("sv_monthly_exp_meta") || "{}"); } catch(_) { return {}; }
+    }
+    function getExpCount(ym) {
+      const e = getExpMeta()[ym];
+      return typeof e === "number" ? e : (e?.count || 0);
+    }
+    function getExpLast(ym) {
+      const e = getExpMeta()[ym];
+      return (e && typeof e === "object") ? (e.last_at || "") : "";
+    }
+    function getUnexportedMonths() {
+      const curYm = ymKey(new Date());
+      const months = new Set();
+      admOrders.forEach(o => { const m = o.created_at ? ymKey(o.created_at) : ""; if (m && m < curYm) months.add(m); });
+      getCalcHistory().forEach(l => { const m = l.monthKey || ymKey(l.created_at || l.id); if (m && m < curYm) months.add(m); });
+      return Array.from(months).sort().filter(m => getExpCount(m) === 0);
+    }
+    function renderBackupMeta() {
+      const mMeta = document.getElementById("monthlyExpMeta");
+      const pBox = document.getElementById("pendingMonthsBox");
+      const sMeta = document.getElementById("storeExpMeta");
+      const selYm = document.getElementById("monthlyExpInp")?.value || ymKey(new Date());
+      if (mMeta) {
+        const cnt = getExpCount(selYm);
+        const last = getExpLast(selYm);
+        const lastStr = last ? new Date(last).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }) : "";
+        const pending = getUnexportedMonths();
+        mMeta.innerHTML = cnt > 0
+          ? `✅ <b>${formatYmBn(selYm)}</b>: এই মাসে <b>${cnt} বার</b> এক্সপোর্ট হয়েছে${lastStr ? `<br><small style="color:var(--mute)">শেষ এক্সপোর্ট: ${lastStr}</small>` : ""}`
+          : `⚠️ <b>${formatYmBn(selYm)}</b>: এখনো এক্সপোর্ট করা হয়নি।`;
+        if (pending.length) {
+          mMeta.innerHTML += `<br><small style="color:#b45309;font-weight:700">বাকি থাকা মাস: ${pending.length}টি</small>`;
+        }
+      }
+      if (pBox) {
+        const pending = getUnexportedMonths();
+        pBox.innerHTML = pending.map(pm => `<button type="button" class="adm-btn" data-exp-pm="${pm}" style="background:#fef3c7;border:1px solid #fcd34d;color:#92400e;padding:4px 8px;font-size:11.5px">📥 ${formatYmBn(pm)}</button>`).join("");
+        pBox.querySelectorAll("[data-exp-pm]").forEach(b => b.onclick = () => exportMonthlyLedger(b.dataset.expPm));
+      }
+      if (sMeta) {
+        const lastS = localStorage.getItem("sv_last_store_exp") || "";
+        sMeta.innerHTML = lastS
+          ? `✅ শেষ এক্সপোর্ট: <b>${new Date(lastS).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" })}</b><br><small style="color:var(--mute)">মোট পণ্য: ${allProducts.length}টি</small>`
+          : `⚠️ এখনো পণ্য ও সেটিংস এক্সপোর্ট করা হয়নি।<br><small style="color:var(--mute)">মোট পণ্য: ${allProducts.length}টি</small>`;
+      }
+    }
+    function checkMonthReminder() {
+      const bar = document.getElementById("monthRemBar");
+      if (!bar) return;
+      const pending = getUnexportedMonths();
+      const dismissed = sessionStorage.getItem("sv_rem_dismiss_all");
+      if (!pending.length || dismissed) { bar.classList.add("hidden"); return; }
+      bar.classList.remove("hidden");
+      bar.innerHTML = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><span>📅 <b>${pending.length}টি মাসের</b> হিসাব এক্সপোর্ট বাকি আছে:</span>${pending.map(pm => `<button type="button" class="adm-btn adm-btn-g" data-rem-pm="${pm}" style="padding:4px 9px;font-size:11.5px">📥 ${formatYmBn(pm)}</button>`).join("")}</div><button type="button" class="adm-btn" id="btnRemClose" style="background:transparent;border:1px solid currentColor;color:inherit;padding:4px 8px;font-size:12px">পরে</button>`;
+      bar.querySelectorAll("[data-rem-pm]").forEach(b => b.onclick = () => exportMonthlyLedger(b.dataset.remPm));
+      document.getElementById("btnRemClose").onclick = () => { sessionStorage.setItem("sv_rem_dismiss_all", "1"); bar.classList.add("hidden"); };
+      if (typeof renderBackupMeta === "function") renderBackupMeta();
+    }
+    function buildMonthlyLedgerPayload(ym) {
+      const m = computePeriodLedger(ym);
+      const life = computePeriodLedger("all");
+      // Include ALL orders of that month (including Cancelled) so full disaster recovery never loses a record
+      const allMonthOrders = admOrders.filter(o => o.created_at && ymKey(o.created_at) === ym).map(o => {
+        const fin = getOrdFin(o);
+        const pf = calcOrderProfit(o);
+        return {
+          ...o,
+          courier_cost: fin.courier_cost,
+          stock_deducted: fin.stock_deducted,
+          admin_note: getOrdNote(o),
+          profit_snapshot: o.status === "Cancelled" ? null : (pf.complete ? Math.round(pf.netProfit) : null)
+        };
+      });
+      const expMeta = getExpMeta();
+      const count = getExpCount(ym) + 1;
+      const nowIso = new Date().toISOString();
+      expMeta[ym] = { count, last_at: nowIso };
+      try {
+        localStorage.setItem("sv_monthly_exp_meta", JSON.stringify(expMeta));
+        localStorage.setItem("sv_last_exp_month", ym);
+      } catch(_) {}
+      return {
+        count,
+        fn: `SafeVolt-Ledger-${ym}.json`,
+        payload: {
+          type: "monthly_ledger",
+          month: ym,
+          exported_at: nowIso,
+          export_count_for_month: count,
+          month_summary: {
+            investment: Math.round(m.invest),
+            sales: Math.round(m.sales),
+            delivery_subsidy: Math.round(m.subsidy),
+            net_profit: Math.round(m.netProfit),
+            orders_count: m.validOrders.length,
+            all_orders_including_cancelled: allMonthOrders.length,
+            purchase_batches_count: m.logs.length
+          },
+          cumulative_lifetime_snapshot: {
+            as_of: nowIso,
+            total_investment: Math.round(life.invest),
+            total_sales: Math.round(life.sales),
+            total_delivery_subsidy: Math.round(life.subsidy),
+            total_net_profit: Math.round(life.netProfit),
+            total_orders: life.validOrders.length,
+            total_products: allProducts.length
+          },
+          month_orders: allMonthOrders,
+          month_purchases: m.logs,
+          inventory_snapshot: allProducts.map(p => {
+            const pm = getProdMeta(p);
+            return { code: p.code, name: p.name, price: p.price, avg_cost_price: pm.cost_price, stock_qty: pm.stock_qty };
+          })
+        }
+      };
+    }
+    function exportMonthlyLedger(targetYm) {
+      const ym = targetYm || (document.getElementById("monthlyExpInp")?.value) || prevYmKey();
+      const { count, fn, payload } = buildMonthlyLedgerPayload(ym);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+      a.download = fn;
+      a.click();
+      const st = document.getElementById("monthlyExpSt");
+      if (st) st.textContent = `✅ "${fn}" ডাউনলোড হয়েছে! (এই মাসে মোট ${count} বার এক্সপোর্ট)`;
+      checkMonthReminder();
+      renderBackupMeta();
+      toast(`মাসিক হিসাব (${ym}) ডাউনলোড হয়েছে!`);
+    }
+    async function driveMonthlyLedger(targetYm) {
+      const url = (document.getElementById("asDriveUrl").value || localStorage.getItem("sv_drive_backup_url") || "").trim();
+      const st = document.getElementById("monthlyExpSt");
+      const btn = document.getElementById("btnMonthlyDrive");
+      if (!url || !url.startsWith("https://script.google.com/")) return toast("আগে সঠিক Google Apps Script URL দিন!");
+      localStorage.setItem("sv_drive_backup_url", url);
+      const ym = targetYm || (document.getElementById("monthlyExpInp")?.value) || ymKey(new Date());
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ পাঠানো হচ্ছে..."; }
+      try {
+        const { count, fn, payload } = buildMonthlyLedgerPayload(ym);
+        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ filename: fn, data: payload }) });
+        if (st) st.textContent = `✅ Drive-এর SafeVolt-Backups ফোল্ডারে "${fn}" সেভ হয়েছে! (এই মাসে ${count} বার)`;
+        checkMonthReminder();
+        renderBackupMeta();
+        toast(`মাসিক হিসাব (${ym}) Drive-এ পাঠানো হয়েছে!`);
+      } catch (err) {
+        if (st) st.textContent = "❌ ব্যর্থ হয়েছে: " + (err?.message || "নেটওয়ার্ক ত্রুটি");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "☁️ Drive-এ সেভ"; }
+      }
+    }
+    const _mInp = document.getElementById("monthlyExpInp");
+    if (_mInp) {
+      if (!_mInp.value) _mInp.value = ymKey(new Date());
+      _mInp.addEventListener("change", renderBackupMeta);
+    }
+    document.getElementById("btnMonthlyExp")?.addEventListener("click", () => exportMonthlyLedger(document.getElementById("monthlyExpInp")?.value));
+    document.getElementById("btnMonthlyDrive")?.addEventListener("click", () => driveMonthlyLedger(document.getElementById("monthlyExpInp")?.value));
+
+    // === Admin Cost / Landed Price & Inventory Sync Calculator ===
     let calcSplit = "ratio";
-    let calcItems = [{ name: "", qty: 1, price: "" }];
+    let calcItems = [{ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false }];
     function getCalcHistory() {
       try { const a = JSON.parse(localStorage.getItem("sv_cost_calcs") || "[]"); return Array.isArray(a) ? a : []; } catch(_) { return []; }
     }
     function saveCalcHistory(arr) {
       try { localStorage.setItem("sv_cost_calcs", JSON.stringify(arr)); } catch(_) {}
     }
+    function computeWeightedAvg(oldStock, oldCost, addQty, newLanded) {
+      const os = Math.max(0, Number(oldStock || 0));
+      const oc = Number(oldCost || 0);
+      const nq = Math.max(0, Number(addQty || 0));
+      if (os > 0 && oc > 0 && nq > 0) return Number((((os * oc) + (nq * newLanded)) / (os + nq)).toFixed(2));
+      return Number(Number(newLanded).toFixed(2));
+    }
     function computeCalcRows(items, ship, splitMode) {
-      const valid = items.filter(r => Number(r.qty) > 0 && Number(r.price) >= 0);
-      const totalGoods = valid.reduce((s, r) => s + Number(r.qty) * Number(r.price), 0);
-      const totalQty = valid.reduce((s, r) => s + Number(r.qty), 0);
+      const valid = items.filter(r => Number(r.qty) > 0 && r.price !== "" && Number(r.price) >= 0);
+      const enriched = valid.map(r => {
+        const q = Number(r.qty);
+        const rawP = Number(r.price);
+        const base = r.priceMode === "total" ? (rawP / q) : rawP;
+        const line = q * base;
+        return { r, q, base, line };
+      });
+      const totalGoods = enriched.reduce((s, x) => s + x.line, 0);
+      const totalQty = enriched.reduce((s, x) => s + x.q, 0);
       const shipNum = Number(ship || 0);
-      return valid.map(r => {
-        const q = Number(r.qty), pr = Number(r.price);
-        const line = q * pr;
+      return enriched.map(({ r, q, base, line }) => {
         let share = 0;
         if (shipNum > 0) {
           share = splitMode === "qty"
@@ -2958,99 +3617,270 @@
             : (totalGoods > 0 ? (shipNum * line / totalGoods) : (totalQty > 0 ? shipNum * q / totalQty : 0));
         }
         const shipPer = share / q;
-        const landedPer = pr + shipPer;
-        return { name: r.name || "আইটেম", qty: q, base: pr, shipPer: Number(shipPer.toFixed(2)), landed: Number(landedPer.toFixed(2)), lineTotal: Number((line + share).toFixed(2)) };
+        const landed = base + shipPer;
+        const prod = r.code ? allProducts.find(p => String(p.code) === String(r.code)) : null;
+        const pm = prod ? getProdMeta(prod) : null;
+        const oldStock = (pm && pm.stock_qty !== null && pm.stock_qty !== undefined && pm.stock_qty !== "") ? Number(pm.stock_qty) : 0;
+        const oldCost = (pm && pm.cost_price !== null && pm.cost_price !== undefined && pm.cost_price !== "") ? Number(pm.cost_price) : 0;
+        const newAvg = prod ? computeWeightedAvg(oldStock, oldCost, q, landed) : Number(landed.toFixed(2));
+        const newStock = oldStock + q;
+        const sellPrice = prod ? Number(displayPrice(prod).price || prod.price || 0) : 0;
+        return {
+          idx: items.indexOf(r),
+          name: r.name || (prod ? prod.name : "আইটেম"),
+          code: r.code || "",
+          prodId: prod ? prod.id : null,
+          qty: q,
+          priceMode: r.priceMode || "unit",
+          base: Number(base.toFixed(2)),
+          shipPer: Number(shipPer.toFixed(2)),
+          landed: Number(landed.toFixed(2)),
+          lineTotal: Number((line + share).toFixed(2)),
+          oldStock,
+          oldCost,
+          newAvg,
+          newStock,
+          sellPrice,
+          synced: !!r.synced
+        };
       });
+    }
+    async function syncCalcRowToProduct(row) {
+      const prod = row.prodId ? allProducts.find(p => p.id === row.prodId) : (row.code ? allProducts.find(p => String(p.code) === String(row.code)) : null);
+      if (!prod) { toast("আগে সার্চ করে স্টোরের পণ্য সিলেক্ট করুন!"); return false; }
+      const newCost = row.newAvg;
+      const newStk = row.newStock;
+      setProdMetaLocal(prod.code, { cost_price: newCost, stock_qty: newStk });
+      prod.cost_price = newCost;
+      prod.stock_qty = newStk;
+      const { error } = await db.from("products").update({ cost_price: newCost, stock_qty: newStk, in_stock: true }).eq("id", prod.id);
+      if (error && /(cost_price|stock_qty)/.test(String(error.message || ""))) {
+        await db.from("products").update({ in_stock: true }).eq("id", prod.id);
+      }
+      if (calcItems[row.idx]) calcItems[row.idx].synced = true;
+      return true;
     }
     function renderCalcResults() {
       const box = document.getElementById("calcResultBox");
       if (!box) return;
       const ship = Number(document.getElementById("calcShip")?.value || 0);
+      const marginPct = Number(document.getElementById("calcMargin")?.value || 0);
       const rows = computeCalcRows(calcItems, ship, calcSplit);
       const goods = rows.reduce((s, r) => s + r.qty * r.base, 0);
       const grand = goods + ship;
-      if (!rows.length) { box.innerHTML = `<div style="font-size:12.5px;color:var(--mute)">উপরে পণ্য, পরিমাণ ও দর বসালে আসল কেনা দাম এখানে দেখাবে।</div>`; return; }
+      if (!rows.length) { box.innerHTML = `<div style="font-size:12.5px;color:var(--mute)">উপরে পণ্য, পরিমাণ ও দর বসালে আসল কেনা দাম, গড় খরচ ও স্টক হিসাব এখানে দেখাবে।</div>`; return; }
+      let expRev = 0, expCostLinked = 0;
+      rows.forEach(r => { if (r.sellPrice > 0) { expRev += r.sellPrice * r.qty; expCostLinked += r.lineTotal; } });
+      const expProf = expRev - expCostLinked;
       box.innerHTML = `
         <div class="inv-sum-row"><span>পণ্যের মোট দাম</span><b class="num">৳${goods.toFixed(2).replace(/\.00$/,"")}</b></div>
         <div class="inv-sum-row"><span>ডেলিভারি / খরচ</span><b class="num">৳${ship.toFixed(2).replace(/\.00$/,"")}</b></div>
-        <div class="inv-sum-row" style="border-top:1px dashed #c6e0b8;padding-top:4px"><span>সর্বমোট খরচ</span><b class="num" style="font-size:15px;color:var(--gd)">৳${grand.toFixed(2).replace(/\.00$/,"")}</b></div>
+        <div class="inv-sum-row" style="border-top:1px dashed #c6e0b8;padding-top:4px"><span>সর্বমোট ইনভেস্ট</span><b class="num" style="font-size:15px;color:var(--gd)">৳${grand.toFixed(2).replace(/\.00$/,"")}</b></div>
+        ${expRev > 0 ? `<div class="inv-sum-row" style="font-size:12px"><span>সম্ভাব্য বিক্রি (সিঙ্ক করা পণ্য)</span><b class="num">৳${Math.round(expRev)} (লাভ: <span style="color:${expProf>=0?"var(--gd)":"#dc2626"}">৳${Math.round(expProf)}</span>)</b></div>` : ""}
+        <div style="overflow-x:auto">
         <table class="calc-res-tbl">
-          <thead><tr><th>পণ্য</th><th>পিস</th><th>মূল দর</th><th>+খরচ</th><th style="text-align:right">আসল কেনা</th></tr></thead>
-          <tbody>${rows.map(r => `<tr><td><b>${esc(r.name)}</b></td><td class="num">${r.qty}</td><td class="num">৳${r.base}</td><td class="num">+৳${r.shipPer}</td><td class="num" style="text-align:right;font-weight:700;color:var(--gd)">৳${r.landed}</td></tr>`).join("")}</tbody>
-        </table>`;
+          <thead><tr><th>পণ্য</th><th>পিস</th><th>ল্যান্ডেড</th><th>গড় কেনা</th><th>বিক্রয়</th><th>স্টক</th><th style="text-align:right">সিঙ্ক</th></tr></thead>
+          <tbody>${rows.map(r => {
+            const sug = marginPct > 0 ? Math.round(r.landed * (1 + marginPct / 100)) : 0;
+            return `<tr>
+              <td><b>${esc(r.name)}</b>${r.code?`<br><small style="color:var(--mute)">#${esc(r.code)}</small>`:""}</td>
+              <td class="num">${r.qty}</td>
+              <td class="num">৳${r.landed}</td>
+              <td class="num" style="font-weight:700;color:var(--gd)">৳${r.newAvg}</td>
+              <td class="num">${r.sellPrice>0?`৳${r.sellPrice}`:(sug>0?`<small style="color:var(--mute)">~৳${sug}</small>`:"—")}${r.sellPrice>0&&sug>0?`<br><small style="color:var(--mute)">টার্গেট ৳${sug}</small>`:""}</td>
+              <td class="num">${r.prodId?`${r.oldStock}→<b>${r.newStock}</b>`:"—"}</td>
+              <td style="text-align:right">${r.prodId?`<button type="button" class="calc-sync-btn ${r.synced?"done":""}" data-csync="${r.idx}">${r.synced?"✓ সিঙ্কড":"⇄ সিঙ্ক"}</button>`:`<small style="color:var(--mute)">লিংক নেই</small>`}</td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>`;
+      box.querySelectorAll("[data-csync]").forEach(btn => btn.onclick = async () => {
+        const idx = Number(btn.dataset.csync);
+        const curRows = computeCalcRows(calcItems, Number(document.getElementById("calcShip")?.value || 0), calcSplit);
+        const row = curRows.find(x => x.idx === idx);
+        if (!row) return;
+        const ok = await syncCalcRowToProduct(row);
+        if (ok) {
+          renderCalcResults();
+          renderAdmProds();
+          renderAdmDash();
+          toast(`${row.name}: গড় কেনা ৳${row.newAvg}, নতুন স্টক ${row.newStock} পিস!`);
+        }
+      });
     }
     function renderCalc() {
       const box = document.getElementById("calcRows");
       if (!box) return;
-      box.innerHTML = calcItems.map((r, i) => `
-        <div class="calc-row-inp">
-          <input class="adm-inp" data-ck="name" data-ci="${i}" value="${esc(r.name)}" placeholder="পণ্যের নাম..." />
-          <input class="adm-inp" type="number" min="1" data-ck="qty" data-ci="${i}" value="${esc(r.qty)}" placeholder="পিস" />
-          <input class="adm-inp" type="number" min="0" step="0.01" data-ck="price" data-ci="${i}" value="${esc(r.price)}" placeholder="দর ৳" />
-          <button type="button" data-cr="${i}" class="cat-ic del" title="বাদ দিন">×</button>
-        </div>`).join("");
-      box.querySelectorAll("input").forEach(inp => inp.oninput = () => {
-        const i = Number(inp.dataset.ci), k = inp.dataset.ck;
-        calcItems[i][k] = inp.value;
-        renderCalcResults();
+      box.innerHTML = calcItems.map((r, i) => {
+        const prod = r.code ? allProducts.find(p => String(p.code) === String(r.code)) : null;
+        const pm = prod ? getProdMeta(prod) : null;
+        return `
+        <div class="calc-item-card" data-ci-wrap="${i}">
+          <div class="calc-item-top">
+            <div class="calc-ac-wrap">
+              <input class="adm-inp" data-ck="name" data-ci="${i}" value="${esc(r.name)}" placeholder="পণ্য খুঁজুন (নাম বা কোড)..." autocomplete="off" />
+              <div class="calc-ac-list hidden" id="calcAc-${i}"></div>
+            </div>
+            <button type="button" data-cr="${i}" class="cat-ic del" title="বাদ দিন">×</button>
+          </div>
+          ${prod ? `<div class="calc-link-badge"><span>🔗 #${esc(prod.code)}</span><span>বর্তমান স্টক: ${pm.stock_qty ?? 0}</span><span>কেনা: ${pm.cost_price ? "৳"+pm.cost_price : "নেই"}</span><button type="button" data-cunlink="${i}" style="border:0;background:transparent;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer">লিংক বাদ</button></div>` : ""}
+          <div class="calc-item-bot">
+            <input class="adm-inp" type="number" min="1" data-ck="qty" data-ci="${i}" value="${esc(r.qty)}" placeholder="পিস" />
+            <input class="adm-inp" type="number" min="0" step="0.01" data-ck="price" data-ci="${i}" value="${esc(r.price)}" placeholder="${r.priceMode==="total"?"মোট দাম ৳":"একক দর ৳"}" />
+            <div class="calc-pm-tgl">
+              <button type="button" data-cpm="unit" data-ci="${i}" class="${r.priceMode!=="total"?"on":""}">একক</button>
+              <button type="button" data-cpm="total" data-ci="${i}" class="${r.priceMode==="total"?"on":""}">মোট</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+
+      box.querySelectorAll("input").forEach(inp => {
+        inp.oninput = () => {
+          const i = Number(inp.dataset.ci), k = inp.dataset.ck;
+          calcItems[i][k] = inp.value;
+          calcItems[i].synced = false;
+          if (k === "name") {
+            const ac = document.getElementById("calcAc-" + i);
+            const q = inp.value.trim().toLowerCase();
+            if (!q) { ac.classList.add("hidden"); ac.innerHTML = ""; }
+            else {
+              const matches = allProducts.filter(p => p.name.toLowerCase().includes(q) || String(p.code).toLowerCase().includes(q)).slice(0, 8);
+              if (!matches.length) { ac.classList.add("hidden"); ac.innerHTML = ""; }
+              else {
+                ac.innerHTML = matches.map(p => {
+                  const pm = getProdMeta(p);
+                  return `<button type="button" class="calc-ac-item" data-pick-p="${p.id}" data-pick-i="${i}"><span><b>${esc(p.name)}</b> <small style="color:var(--mute)">#${esc(p.code)}</small></span><span style="font-size:11px;color:var(--gd);font-weight:700">স্টক:${pm.stock_qty??0}</span></button>`;
+                }).join("");
+                ac.classList.remove("hidden");
+                ac.querySelectorAll("[data-pick-p]").forEach(b => b.onclick = () => {
+                  const p = allProducts.find(x => x.id == b.dataset.pickP);
+                  const ii = Number(b.dataset.pickI);
+                  if (p) {
+                    calcItems[ii].name = p.name;
+                    calcItems[ii].code = String(p.code);
+                    calcItems[ii].prodId = p.id;
+                    calcItems[ii].synced = false;
+                  }
+                  renderCalc();
+                });
+              }
+            }
+          }
+          renderCalcResults();
+        };
+      });
+      box.querySelectorAll("[data-cpm]").forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.ci);
+        calcItems[i].priceMode = b.dataset.cpm;
+        calcItems[i].synced = false;
+        renderCalc();
+      });
+      box.querySelectorAll("[data-cunlink]").forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.cunlink);
+        calcItems[i].code = ""; calcItems[i].prodId = null; calcItems[i].synced = false;
+        renderCalc();
       });
       box.querySelectorAll("[data-cr]").forEach(b => b.onclick = () => {
         const i = Number(b.dataset.cr);
-        if (calcItems.length <= 1) { calcItems = [{ name: "", qty: 1, price: "" }]; }
+        if (calcItems.length <= 1) { calcItems = [{ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false }]; }
         else calcItems.splice(i, 1);
         renderCalc();
       });
       renderCalcResults();
       renderCalcHistory();
     }
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".calc-ac-wrap")) {
+        document.querySelectorAll(".calc-ac-list").forEach(el => el.classList.add("hidden"));
+      }
+    });
     function renderCalcHistory() {
       const box = document.getElementById("calcHistory");
       if (!box) return;
       const hist = getCalcHistory();
       if (!hist.length) { box.innerHTML = `<div style="font-size:12.5px;color:var(--mute);text-align:center;padding:12px">এখনো কোনো হিসাব সেভ করা হয়নি।</div>`; return; }
-      box.innerHTML = hist.map((h, hi) => `
+      box.innerHTML = hist.map((h, hi) => {
+        const gTot = Number(h.grandTotal ?? ((h.rows || []).reduce((s, r) => s + Number(r.lineTotal || (r.qty * r.base) || 0), 0)));
+        return `
         <div class="calc-hist-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-            <div><b style="font-size:13.5px">${esc(h.title)}</b><div style="font-size:11px;color:var(--mute)">${esc(h.date)} • খরচ: ৳${h.ship} (${h.split==="qty"?"পিস সমান":"দামের অনুপাতে"})</div></div>
+            <div>
+              <b style="font-size:13.5px">${esc(h.title)}</b>
+              <div style="font-size:11px;color:var(--mute)">${esc(h.date)} • খরচ: ৳${h.ship} • মোট: <b style="color:var(--gd)">৳${Math.round(gTot)}</b></div>
+              ${h.supplier_note ? `<div style="font-size:11px;color:var(--mute)">সাপ্লায়ার: ${esc(h.supplier_note)}</div>` : ""}
+            </div>
             <button type="button" class="cat-ic del" data-chdel="${hi}" title="ডিলিট">🗑️</button>
           </div>
           <table class="calc-res-tbl">
-            <thead><tr><th>পণ্য</th><th>পিস</th><th style="text-align:right">আসল কেনা দাম</th></tr></thead>
-            <tbody>${(h.rows||[]).map(r => `<tr><td>${esc(r.name)}</td><td class="num">${r.qty}</td><td class="num" style="text-align:right;font-weight:700;color:var(--gd)">৳${r.landed}</td></tr>`).join("")}</tbody>
+            <thead><tr><th>পণ্য</th><th>পিস</th><th style="text-align:right">ল্যান্ডেড / গড়</th></tr></thead>
+            <tbody>${(h.rows||[]).map(r => `<tr><td>${esc(r.name)}${r.code?` <small style="color:var(--mute)">#${esc(r.code)}</small>`:""}</td><td class="num">${r.qty}</td><td class="num" style="text-align:right;font-weight:700;color:var(--gd)">৳${r.landed}${r.newAvg && r.newAvg!==r.landed ? ` / ৳${r.newAvg}` : ""}</td></tr>`).join("")}</tbody>
           </table>
-        </div>`).join("");
+        </div>`;
+      }).join("");
       box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => {
         const idx = Number(b.dataset.chdel);
         const h = getCalcHistory()[idx];
         document.getElementById("admDelTitle").textContent = "হিসাবটি মুছতে চান?";
-        document.getElementById("admDelMsg").textContent = `"${h?.title || "চার্ট"}" ডিলিট করলে আর ফেরত পাওয়া যাবে না।`;
+        document.getElementById("admDelMsg").textContent = `"${h?.title || "চার্ট"}" ডিলিট করলে ইনভেস্ট হিসাব থেকেও বাদ যাবে।`;
         const mw = document.getElementById("admDelMw");
         mw.classList.add("on"); syncScrollLock();
         document.getElementById("admDelNo").onclick = () => { mw.classList.remove("on"); syncScrollLock(); };
         document.getElementById("admDelYes").onclick = () => {
           mw.classList.remove("on"); syncScrollLock();
           const cur = getCalcHistory(); cur.splice(idx, 1); saveCalcHistory(cur);
-          renderCalcHistory(); toast("ক্যালকুলেশন চার্ট মুছে ফেলা হয়েছে");
+          renderCalcHistory(); renderAdmDash(); toast("ক্যালকুলেশন চার্ট মুছে ফেলা হয়েছে");
         };
       });
     }
-    document.getElementById("calcAddRow")?.addEventListener("click", () => { calcItems.push({ name: "", qty: 1, price: "" }); renderCalc(); });
+    document.getElementById("calcAddRow")?.addEventListener("click", () => {
+      calcItems.push({ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false });
+      renderCalc();
+    });
     document.getElementById("calcShip")?.addEventListener("input", renderCalcResults);
+    document.getElementById("calcMargin")?.addEventListener("input", renderCalcResults);
     document.querySelectorAll("[data-csplit]").forEach(b => b.onclick = () => {
       calcSplit = b.dataset.csplit;
       document.querySelectorAll("[data-csplit]").forEach(x => x.classList.toggle("on", x === b));
       renderCalcResults();
     });
+    document.getElementById("calcSyncAllBtn")?.addEventListener("click", async () => {
+      const ship = Number(document.getElementById("calcShip")?.value || 0);
+      const rows = computeCalcRows(calcItems, ship, calcSplit).filter(r => r.prodId && !r.synced);
+      if (!rows.length) return toast("সিঙ্ক করার মতো নতুন লিংক করা পণ্য নেই!");
+      let okCnt = 0;
+      for (const r of rows) { if (await syncCalcRowToProduct(r)) okCnt++; }
+      renderCalcResults();
+      renderAdmProds();
+      renderAdmDash();
+      toast(`✅ ${okCnt}টি পণ্যে স্টক ও গড় কেনা দাম সিঙ্ক হয়েছে!`);
+    });
     document.getElementById("calcSaveBtn")?.addEventListener("click", () => {
       const ship = Number(document.getElementById("calcShip").value || 0);
       const rows = computeCalcRows(calcItems, ship, calcSplit);
       if (!rows.length) return toast("অন্তত ১টি পণ্যের নাম/দর দিন!");
+      const goodsTotal = Number(rows.reduce((s, r) => s + r.qty * r.base, 0).toFixed(2));
+      const grandTotal = Number((goodsTotal + ship).toFixed(2));
+      const nowIso = new Date().toISOString();
       const title = document.getElementById("calcTitle").value.trim() || `চালান (${new Date().toLocaleDateString("bn-BD")})`;
+      const supplier_note = (document.getElementById("calcSupplier")?.value || "").trim();
       const hist = getCalcHistory();
-      hist.unshift({ id: Date.now(), title, date: new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }), ship, split: calcSplit, rows });
-      saveCalcHistory(hist.slice(0, 30));
+      hist.unshift({
+        id: Date.now(),
+        created_at: nowIso,
+        monthKey: ymKey(nowIso),
+        title,
+        supplier_note,
+        date: new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }),
+        ship,
+        goodsTotal,
+        grandTotal,
+        split: calcSplit,
+        rows
+      });
+      saveCalcHistory(hist.slice(0, 120));
       renderCalcHistory();
-      toast("ক্যালকুলেশন চার্ট সেভ হয়েছে!");
+      renderAdmDash();
+      toast("চালান ও ইনভেস্ট হিসাব সেভ হয়েছে!");
     });
 
     // Pick Cost Price from Calculator History inside Product Modal
@@ -3063,7 +3893,7 @@
         body.innerHTML = hist.map(h => `
           <div style="margin-bottom:10px">
             <div style="font-size:12px;font-weight:700;color:var(--gd);margin-bottom:4px">${esc(h.title)} <span style="color:var(--mute);font-weight:500">(${esc(h.date)})</span></div>
-            ${(h.rows||[]).map(r => `<button type="button" class="pick-item-btn" data-pickcost="${r.landed}"><span><b>${esc(r.name)}</b> <small style="color:var(--mute)">(${r.qty} পিস)</small></span><b class="num" style="color:var(--gd)">৳${r.landed}</b></button>`).join("")}
+            ${(h.rows||[]).map(r => `<button type="button" class="pick-item-btn" data-pickcost="${r.newAvg || r.landed}"><span><b>${esc(r.name)}</b> <small style="color:var(--mute)">(${r.qty} পিস)</small></span><b class="num" style="color:var(--gd)">৳${r.newAvg || r.landed}</b></button>`).join("")}
           </div>`).join("");
         body.querySelectorAll("[data-pickcost]").forEach(b => b.onclick = () => {
           document.getElementById("apfCost").value = b.dataset.pickcost;
