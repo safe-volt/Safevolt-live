@@ -998,7 +998,6 @@
             </div>
             <div id="calcResultBox" class="inv-sum-box"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" id="calcSyncAllBtn" class="adm-btn" style="flex:1;min-width:155px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;padding:10px">⇄ সব পণ্যে সিঙ্ক (স্টক + গড় কেনা)</button>
               <button type="button" id="calcSaveBtn" class="adm-btn adm-btn-g" style="flex:1;min-width:155px;padding:10px">💾 চালান ও হিসাব সেভ করুন</button>
             </div>
           </div>
@@ -1627,7 +1626,10 @@
         grandTotal: Number(r.grand_total || 0),
         split: r.split_mode || "ratio",
         avgMode: r.avg_mode || "weighted",
-        rows: Array.isArray(r.rows) ? r.rows : []
+        rows: Array.isArray(r.rows) ? r.rows : [],
+        prevLifetimeInvest: (r.prev_lifetime_invest !== undefined && r.prev_lifetime_invest !== null) ? Number(r.prev_lifetime_invest) : null,
+        cumLifetimeInvest: (r.cum_lifetime_invest !== undefined && r.cum_lifetime_invest !== null) ? Number(r.cum_lifetime_invest) : null,
+        beforeSnapshot: Array.isArray(r.before_snapshot) ? r.before_snapshot : []
       };
     }
     function normalizePurchaseLogToDb(h) {
@@ -1644,6 +1646,9 @@
         split_mode: h.split || "ratio",
         avg_mode: h.avgMode || "weighted",
         rows: Array.isArray(h.rows) ? h.rows : [],
+        prev_lifetime_invest: (h.prevLifetimeInvest !== undefined && h.prevLifetimeInvest !== null) ? Number(h.prevLifetimeInvest) : null,
+        cum_lifetime_invest: (h.cumLifetimeInvest !== undefined && h.cumLifetimeInvest !== null) ? Number(h.cumLifetimeInvest) : null,
+        before_snapshot: Array.isArray(h.beforeSnapshot) ? h.beforeSnapshot : [],
         created_at: createdAt
       };
     }
@@ -1672,6 +1677,23 @@
         extras: Array.isArray(rc.extras) ? rc.extras : [],
         saved_at: rc.saved_at || new Date().toISOString()
       };
+    }
+    function getLifetimeInvest() {
+      if (settings && settings.lifetime_invest !== undefined && settings.lifetime_invest !== null && Number(settings.lifetime_invest) > 0) {
+        return Number(settings.lifetime_invest);
+      }
+      const loc = Number(localStorage.getItem("sv_lifetime_invest") || 0);
+      if (loc > 0) return loc;
+      return getCalcHistory().reduce((s, l) => s + Number(l.grandTotal ?? ((l.goodsTotal || 0) + Number(l.ship || 0))), 0);
+    }
+    async function saveLifetimeInvest(val) {
+      const clean = Math.max(0, Number(Number(val || 0).toFixed(2)));
+      settings.lifetime_invest = clean;
+      try { localStorage.setItem("sv_lifetime_invest", String(clean)); } catch(_) {}
+      try {
+        await db.from("store_settings").update({ lifetime_invest: clean }).eq("id", 1);
+      } catch(_) {}
+      return clean;
     }
     async function savePurchaseLogToDb(entry) {
       const cur = getCalcHistory().filter(x => String(x.id) !== String(entry.id));
@@ -1715,6 +1737,7 @@
         if (Array.isArray(s.hidden_cats)) localStorage.setItem("sv_hidden_cats", JSON.stringify(s.hidden_cats));
         if (s.show_def_hero !== undefined && s.show_def_hero !== null) localStorage.setItem("sv_show_def_hero", s.show_def_hero ? "1" : "0");
         if (s.drive_backup_url) localStorage.setItem("sv_drive_backup_url", s.drive_backup_url);
+        if (s.lifetime_invest !== undefined && s.lifetime_invest !== null && Number(s.lifetime_invest) > 0) localStorage.setItem("sv_lifetime_invest", String(s.lifetime_invest));
       }
       if (!plRes.error && Array.isArray(plRes.data)) {
         dbPurchaseLogsReady = true;
@@ -3118,9 +3141,14 @@
             curLogs.push(l); addedLogs++;
           });
           if (addedLogs > 0) {
-            curLogs.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+            curLogs.sort((a, b) => String(b.created_at || b.id || "").localeCompare(String(a.created_at || a.id || "")));
             saveCalcHistory(curLogs);
             try { await db.from("purchase_logs").upsert(curLogs.map(normalizePurchaseLogToDb), { onConflict: "id" }); } catch(_) {}
+            if ((!settings.lifetime_invest || Number(settings.lifetime_invest) <= 0) && curLogs.length) {
+              const latestCum = curLogs.find(x => x.cumLifetimeInvest !== null && x.cumLifetimeInvest !== undefined)?.cumLifetimeInvest;
+              const initLt = latestCum !== undefined ? Number(latestCum) : curLogs.reduce((s, l) => s + Number(l.grandTotal ?? ((l.goodsTotal || 0) + Number(l.ship || 0))), 0);
+              if (initLt > 0) await saveLifetimeInvest(initLt);
+            }
             notes.push(`${addedLogs}টি চালান লগ`);
           }
         }
@@ -3740,7 +3768,7 @@
         : (ts) => matchesErpPeriod(ts, periodOrYm);
       const validOrders = admOrders.filter(o => o.status !== "Cancelled" && o.created_at && matchFn(o.created_at));
       const logs = getCalcHistory().filter(l => matchFn(l.created_at || l.id));
-      const invest = logs.reduce((s, l) => s + Number(l.grandTotal ?? ((l.goodsTotal || 0) + Number(l.ship || 0))), 0);
+      const invest = periodOrYm === "all" ? getLifetimeInvest() : logs.reduce((s, l) => s + Number(l.grandTotal ?? ((l.goodsTotal || 0) + Number(l.ship || 0))), 0);
       const sales = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
       let subsidy = 0, netProfit = 0, missOrds = 0;
       validOrders.forEach(o => {
@@ -4006,10 +4034,20 @@
     }
     async function syncCalcRowToProduct(row) {
       const prod = row.prodId ? allProducts.find(p => p.id === row.prodId) : (row.code ? allProducts.find(p => String(p.code) === String(row.code)) : null);
-      if (!prod) { toast("আগে সার্চ করে স্টোরের পণ্য সিলেক্ট করুন!"); return false; }
+      if (!prod) { toast("আগে সার্চ করে স্টোরের পণ্য সিলেক্ট করুন!"); return null; }
+      const pm = getProdMeta(prod);
+      const snap = {
+        prodId: prod.id,
+        code: String(prod.code || ""),
+        name: prod.name || row.name || "",
+        prevCost: (pm.cost_price !== null && pm.cost_price !== undefined && pm.cost_price !== "") ? Number(pm.cost_price) : null,
+        prevStock: (pm.stock_qty !== null && pm.stock_qty !== undefined && pm.stock_qty !== "") ? Number(pm.stock_qty) : null,
+        prevChalanQty: (pm.chalan_qty !== null && pm.chalan_qty !== undefined && pm.chalan_qty !== "") ? Number(pm.chalan_qty) : 0,
+        prevInStock: prod.in_stock !== false
+      };
       const newCost = row.newAvg;
       const newStk = row.newStock;
-      const _prevCq = Number(getProdMeta(prod).chalan_qty || 0);
+      const _prevCq = Number(pm.chalan_qty || 0);
       const _nextCq = _prevCq + Number(row.qty || 0);
       setProdMetaLocal(prod.code, { cost_price: newCost, stock_qty: newStk, chalan_qty: _nextCq });
       prod.cost_price = newCost;
@@ -4023,7 +4061,7 @@
         await db.from("products").update({ in_stock: true }).eq("id", prod.id);
       }
       if (calcItems[row.idx]) calcItems[row.idx].synced = true;
-      return true;
+      return snap;
     }
     function renderCalcResults() {
       const box = document.getElementById("calcResultBox");
@@ -4046,7 +4084,7 @@
         ${expRev > 0 ? `<div class="inv-sum-row" style="font-size:12px"><span>সম্ভাব্য বিক্রি (সিঙ্ক করা পণ্য)</span><b class="num">৳${Math.round(expRev)} (লাভ: <span style="color:${expProf>=0?"var(--gd)":"#dc2626"}">৳${Math.round(expProf)}</span>)</b></div>` : ""}
         <div style="overflow-x:auto">
         <table class="calc-res-tbl">
-          <thead><tr><th>পণ্য</th><th>পিস</th><th>ল্যান্ডেড</th><th>${calcAvgMode==="last"?"শেষ দাম":(calcAvgMode==="simple"?"গড় (÷২)":"Weighted")}</th><th>বিক্রয়</th><th>স্টক</th><th style="text-align:right">সিঙ্ক</th></tr></thead>
+          <thead><tr><th>পণ্য</th><th>পিস</th><th>ল্যান্ডেড</th><th>${calcAvgMode==="last"?"শেষ দাম":(calcAvgMode==="simple"?"গড় (÷২)":"Weighted")}</th><th>বিক্রয়</th><th>স্টক</th><th style="text-align:right">স্ট্যাটাস</th></tr></thead>
           <tbody>${rows.map(r => {
             const sug = marginPct > 0 ? Math.round(r.landed * (1 + marginPct / 100)) : 0;
             return `<tr>
@@ -4056,23 +4094,10 @@
               <td class="num" style="font-weight:700;color:var(--gd)">৳${r.newAvg}</td>
               <td class="num">${r.sellPrice>0?`৳${r.sellPrice}`:(sug>0?`<small style="color:var(--mute)">~৳${sug}</small>`:"—")}${r.sellPrice>0&&sug>0?`<br><small style="color:var(--mute)">টার্গেট ৳${sug}</small>`:""}</td>
               <td class="num">${r.prodId?`${r.oldStock}→<b>${r.newStock}</b>`:"—"}</td>
-              <td style="text-align:right">${r.prodId?`<button type="button" class="calc-sync-btn ${r.synced?"done":""}" data-csync="${r.idx}">${r.synced?"✓ সিঙ্কড":"⇄ সিঙ্ক"}</button>`:`<small style="color:var(--mute)">লিংক নেই</small>`}</td>
+              <td style="text-align:right">${r.prodId?(r.synced?`<small style="color:var(--gd);font-weight:700">✓ সিঙ্কড</small>`:`<small style="color:#0369a1;font-weight:700">অটো-সিঙ্ক</small>`):(r.includeCost?`<small style="color:var(--mute)">খরচ</small>`:`<small style="color:var(--mute)">হিসাব</small>`)}</td>
             </tr>`;
           }).join("")}</tbody>
         </table></div>`;
-      box.querySelectorAll("[data-csync]").forEach(btn => btn.onclick = async () => {
-        const idx = Number(btn.dataset.csync);
-        const curRows = computeCalcRows(calcItems, Number(document.getElementById("calcShip")?.value || 0), calcSplit);
-        const row = curRows.find(x => x.idx === idx);
-        if (!row) return;
-        const ok = await syncCalcRowToProduct(row);
-        if (ok) {
-          renderCalcResults();
-          renderAdmProds();
-          renderAdmDash();
-          toast(`${row.name}: গড় কেনা ৳${row.newAvg}, নতুন স্টক ${row.newStock} পিস!`);
-        }
-      });
     }
     function renderCalc() {
       const box = document.getElementById("calcRows");
@@ -4182,8 +4207,8 @@
         <div class="calc-hist-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
             <div>
-              <b style="font-size:13.5px">${esc(h.title)}</b>
-              <div style="font-size:11px;color:var(--mute)">${esc(h.date)} • খরচ: ৳${h.ship} • মোট: <b style="color:var(--gd)">৳${Math.round(gTot)}</b></div>
+              <b style="font-size:13.5px">${esc(h.title)}</b>${hi===0?` <span style="font-size:10px;background:#e7f5dc;color:var(--gd);padding:1px 6px;border-radius:99px;font-weight:700">সর্বশেষ</span>`:""}
+              <div style="font-size:11px;color:var(--mute)">${esc(h.date)} • খরচ: ৳${h.ship} • মোট: <b style="color:var(--gd)">৳${Math.round(gTot)}</b>${h.cumLifetimeInvest!==null&&h.cumLifetimeInvest!==undefined?` • জমা ইনভেস্ট: <b>৳${Math.round(h.cumLifetimeInvest)}</b>`:""}</div>
               ${h.supplier_note ? `<div style="font-size:11px;color:var(--mute)">সাপ্লায়ার: ${esc(h.supplier_note)}</div>` : ""}
             </div>
             <button type="button" class="cat-ic del" data-chdel="${hi}" title="ডিলিট">🗑️</button>
@@ -4197,16 +4222,58 @@
       box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => {
         const idx = Number(b.dataset.chdel);
         const h = getCalcHistory()[idx];
-        document.getElementById("admDelTitle").textContent = "হিসাবটি মুছতে চান?";
-        document.getElementById("admDelMsg").textContent = `"${h?.title || "চার্ট"}" ডিলিট করলে ইনভেস্ট হিসাব থেকেও বাদ যাবে।`;
+        const isLatest = idx === 0;
+        document.getElementById("admDelTitle").textContent = isLatest ? "সর্বশেষ চালান মুছে রোলব্যাক করবেন?" : "মাঝের চালানটি মুছতে চান?";
+        document.getElementById("admDelMsg").textContent = isLatest
+          ? `"${h?.title || "চালান"}" হলো সর্বশেষ চালান। ডিলিট করলে এর মোট ইনভেস্ট এবং প্রভাবিত পণ্যের কেনা দাম, স্টক ও chalan_qty ঠিক আগের অবস্থায় ফিরে যাবে।`
+          : `"${h?.title || "চালান"}" একটি মাঝের চালান। ডিলিট করলে শুধু রসিদ লগ মুছে যাবে—মোট ইনভেস্ট, chalan_qty বা পণ্যের গড় কেনা দাম কোনোটিই বদলাবে না।`;
         const mw = document.getElementById("admDelMw");
         mw.classList.add("on"); syncScrollLock();
         document.getElementById("admDelNo").onclick = () => { mw.classList.remove("on"); syncScrollLock(); };
         document.getElementById("admDelYes").onclick = async () => {
           mw.classList.remove("on"); syncScrollLock();
-          const cur = getCalcHistory(); const removed = cur.splice(idx, 1)[0]; saveCalcHistory(cur);
+          const cur = getCalcHistory();
+          const removed = cur.splice(idx, 1)[0];
+          saveCalcHistory(cur);
           if (removed?.id) await deletePurchaseLogFromDb(removed.id);
-          renderCalcHistory(); renderAdmDash(); toast("ক্যালকুলেশন চার্ট মুছে ফেলা হয়েছে");
+          if (isLatest && removed) {
+            // Rollback linked products from beforeSnapshot
+            if (Array.isArray(removed.beforeSnapshot) && removed.beforeSnapshot.length) {
+              for (const snap of removed.beforeSnapshot) {
+                const prod = allProducts.find(p => p.id == snap.prodId || (snap.code && String(p.code) === String(snap.code)));
+                if (!prod) continue;
+                prod.cost_price = snap.prevCost;
+                prod.stock_qty = snap.prevStock;
+                prod.chalan_qty = snap.prevChalanQty ?? 0;
+                prod.in_stock = snap.prevInStock !== false;
+                setProdMetaLocal(prod.code, {
+                  cost_price: snap.prevCost,
+                  stock_qty: snap.prevStock,
+                  chalan_qty: snap.prevChalanQty ?? 0
+                });
+                let { error } = await db.from("products").update({
+                  cost_price: snap.prevCost,
+                  stock_qty: snap.prevStock,
+                  chalan_qty: snap.prevChalanQty ?? 0,
+                  in_stock: snap.prevInStock !== false
+                }).eq("id", prod.id);
+                if (error && /chalan_qty/.test(String(error.message || ""))) {
+                  await db.from("products").update({ cost_price: snap.prevCost, stock_qty: snap.prevStock, in_stock: snap.prevInStock !== false }).eq("id", prod.id);
+                }
+              }
+            }
+            // Rollback cumulative lifetime_invest
+            const nextLt = (removed.prevLifetimeInvest !== undefined && removed.prevLifetimeInvest !== null)
+              ? Number(removed.prevLifetimeInvest)
+              : Math.max(0, getLifetimeInvest() - Number(removed.grandTotal || 0));
+            await saveLifetimeInvest(nextLt);
+            renderAdmProds();
+            toast("↩️ সর্বশেষ চালান মুছে সব হিসাব আগের অবস্থায় ফিরিয়ে আনা হয়েছে!");
+          } else {
+            toast("মাঝের চালান লগ মুছে ফেলা হয়েছে (হিসাব অপরিবর্তিত)");
+          }
+          renderCalcHistory();
+          renderAdmDash();
         };
       });
     }
@@ -4237,6 +4304,8 @@
             else if (!errs.some(x => x.includes("chalan_qty"))) errs.push("chalan_qty: " + error.message);
           }
         }
+        const curLt = getLifetimeInvest();
+        if (curLt > 0 && (!settings.lifetime_invest || Number(settings.lifetime_invest) <= 0)) await saveLifetimeInvest(curLt);
         if (errs.length) toast("⚠️ আগে Supabase SQL রান করুন! (" + errs[0] + ")");
         else toast(`✅ DB সিঙ্ক সম্পন্ন: ${okLogs}টি চালান, ${okRec}টি রেসিপি, ${okCq}টি chalan_qty!`);
       } catch(e) {
@@ -4262,26 +4331,18 @@
       document.querySelectorAll("[data-cavg]").forEach(x => x.classList.toggle("on", x === b));
       renderCalcResults();
     });
-    document.getElementById("calcSyncAllBtn")?.addEventListener("click", async () => {
-      const ship = Number(document.getElementById("calcShip")?.value || 0);
-      const rows = computeCalcRows(calcItems, ship, calcSplit).filter(r => r.prodId && !r.synced);
-      if (!rows.length) return toast("সিঙ্ক করার মতো নতুন লিংক করা পণ্য নেই!");
-      let okCnt = 0;
-      for (const r of rows) { if (await syncCalcRowToProduct(r)) okCnt++; }
-      renderCalcResults();
-      renderAdmProds();
-      renderAdmDash();
-      toast(`✅ ${okCnt}টি পণ্যে স্টক ও গড় কেনা দাম সিঙ্ক হয়েছে!`);
-    });
     document.getElementById("calcSaveBtn")?.addEventListener("click", async () => {
       const ship = Number(document.getElementById("calcShip").value || 0);
       const rows = computeCalcRows(calcItems, ship, calcSplit);
       if (!rows.length) return toast("অন্তত ১টি পণ্যের নাম/দর দিন!");
-      // Auto-sync any linked store products that haven't been synced yet (never double-syncs!)
+      // Auto-sync any linked store products and capture exact before_snapshot for LIFO rollback
       let autoSynced = 0;
+      const beforeSnapshot = [];
       for (const r of rows) {
         if (r.prodId && !r.synced) {
-          if (await syncCalcRowToProduct(r)) {
+          const snap = await syncCalcRowToProduct(r);
+          if (snap) {
+            beforeSnapshot.push(snap);
             r.synced = true;
             autoSynced++;
           }
@@ -4290,6 +4351,8 @@
       const investRows = rows.filter(r => r.includeCost);
       const goodsTotal = Number(investRows.reduce((s, r) => s + r.qty * r.base, 0).toFixed(2));
       const grandTotal = Number((goodsTotal + ship).toFixed(2));
+      const prevLifetimeInvest = Number(getLifetimeInvest().toFixed(2));
+      const cumLifetimeInvest = Number((prevLifetimeInvest + grandTotal).toFixed(2));
       const nowIso = new Date().toISOString();
       const title = document.getElementById("calcTitle").value.trim() || `চালান (${new Date().toLocaleDateString("bn-BD")})`;
       const supplier_note = (document.getElementById("calcSupplier")?.value || "").trim();
@@ -4305,9 +4368,13 @@
         grandTotal,
         split: calcSplit,
         avgMode: calcAvgMode,
-        rows: investRows
+        rows: investRows,
+        prevLifetimeInvest,
+        cumLifetimeInvest,
+        beforeSnapshot
       };
       const dbOk = await savePurchaseLogToDb(entry);
+      await saveLifetimeInvest(cumLifetimeInvest);
       renderCalcResults();
       renderCalcHistory();
       renderAdmProds();
@@ -4558,6 +4625,9 @@
       // Record ONLY extras marked includeInvest === true into purchase_logs (no double-counting store parts!)
       if (t.extrasInvest > 0) {
         const nowIso = new Date().toISOString();
+        const prevLt = Number(getLifetimeInvest().toFixed(2));
+        const extAmt = Number(t.extrasInvest.toFixed(2));
+        const cumLt = Number((prevLt + extAmt).toFixed(2));
         const entry = {
           id: String(Date.now() + 1),
           created_at: nowIso,
@@ -4566,13 +4636,17 @@
           supplier_note: "Making Product Extra Cost",
           date: new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }),
           ship: 0,
-          goodsTotal: Number(t.extrasInvest.toFixed(2)),
-          grandTotal: Number(t.extrasInvest.toFixed(2)),
+          goodsTotal: extAmt,
+          grandTotal: extAmt,
           split: "ratio",
           avgMode: "last",
-          rows: mkExtras.filter(r => r.includeInvest && Number(r.amount) > 0).map(r => ({ name: r.label || "এক্সট্রা খরচ", qty: 1, base: Number(r.amount), landed: Number(r.amount), lineTotal: Number(r.amount) }))
+          rows: mkExtras.filter(r => r.includeInvest && Number(r.amount) > 0).map(r => ({ name: r.label || "এক্সট্রা খরচ", qty: 1, base: Number(r.amount), landed: Number(r.amount), lineTotal: Number(r.amount) })),
+          prevLifetimeInvest: prevLt,
+          cumLifetimeInvest: cumLt,
+          beforeSnapshot: []
         };
         await savePurchaseLogToDb(entry);
+        await saveLifetimeInvest(cumLt);
         renderAdmDash();
       }
       renderMkRecipes();
