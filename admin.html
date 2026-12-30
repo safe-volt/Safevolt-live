@@ -3978,7 +3978,7 @@
         const pm = prod ? getProdMeta(prod) : null;
         const oldStock = (pm && pm.stock_qty !== null && pm.stock_qty !== undefined && pm.stock_qty !== "") ? Number(pm.stock_qty) : 0;
         const oldChalanQty = (pm && pm.chalan_qty !== null && pm.chalan_qty !== undefined && pm.chalan_qty !== "") ? Number(pm.chalan_qty) : 0;
-        const oldBasisQty = oldChalanQty > 0 ? oldChalanQty : oldStock;
+        const oldBasisQty = oldChalanQty; // Never fall back to stock_qty; if no chalan_qty, use new chalan price directly
         const oldCost = (pm && pm.cost_price !== null && pm.cost_price !== undefined && pm.cost_price !== "") ? Number(pm.cost_price) : 0;
         const newAvg = prod ? computeNewCost(oldBasisQty, oldCost, q, landed, calcAvgMode) : Number(landed.toFixed(2));
         const newStock = oldStock + q;
