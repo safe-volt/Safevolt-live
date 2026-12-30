@@ -738,6 +738,20 @@
     /* === ERP / Inventory / Monthly Accounting Styles === */
     .month-rem-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:linear-gradient(135deg,#fffbeb,#fef3c7); border:1.5px solid #fcd34d; color:#92400e; border-radius:14px; padding:10px 14px; margin-bottom:12px; font-size:13px; font-weight:600; }
     html.dark .month-rem-bar { background:#2a2210; border-color:#785a14; color:#fde68a; }
+    .dash-chart-wrap svg { width:100%; height:205px !important; max-height:205px !important; display:block; }
+    .dash-bottom-grid { display:flex; flex-direction:column; gap:10px; }
+    .dash-bottom-grid > .adm-card { margin-bottom:0; }
+    @media(min-width:900px){
+      .dash-bottom-grid { display:grid; grid-template-columns:1.15fr 1fr; gap:12px; align-items:start; }
+    }
+    .dash-top-grid { display:flex; flex-direction:column; gap:10px; margin-bottom:10px; }
+    .dash-top-grid > .adm-card { margin-bottom:0; }
+    @media(min-width:900px){
+      .dash-top-grid { display:grid; grid-template-columns:1fr 1.15fr; gap:12px; align-items:stretch; }
+      .dash-top-grid #admKpis { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:0; height:100%; }
+      .dash-top-grid #admKpis .adm-kpi { display:flex; flex-direction:column; justify-content:center; }
+      .dash-top-grid .erp-kpis { grid-template-columns:repeat(2,1fr) !important; }
+    }
     .erp-kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:10px; }
     @media(min-width:600px){ .erp-kpis { grid-template-columns:repeat(4,1fr); } }
     .erp-kpi { background:var(--bg); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
@@ -789,6 +803,18 @@
     html.dark .calc-sync-btn { background:#1b3114; color:#9ae06e; border-color:#2f5c20; }
     .calc-res-tbl { width:100%; border-collapse:collapse; font-size:11.5px; margin-top:8px; }
     .calc-res-tbl th, .calc-res-tbl td { padding:5px 4px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle; }
+
+    /* === Option-Aware Cost & Making Product Styles === */
+    .pv-row-ext { display:grid; grid-template-columns:1fr 82px 82px 26px; gap:6px; align-items:center; margin-top:6px; }
+    .ao-row-cost { display:grid; grid-template-columns:1fr 68px 68px auto 24px; gap:5px; align-items:center; margin-top:6px; }
+    @media(max-width:480px){
+      .pv-row-ext { grid-template-columns:1fr 70px 70px 24px; }
+      .ao-row-cost { grid-template-columns:1fr 56px 56px auto 22px; }
+    }
+    .mk-part-card { background:var(--bg); border:1px solid var(--line); border-radius:11px; padding:8px; margin-bottom:7px; display:flex; flex-direction:column; gap:6px; }
+    .mk-part-bot { display:flex; gap:6px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
+    .mk-ext-row { display:grid; grid-template-columns:1fr 90px 26px; gap:6px; align-items:center; }
+    html.dark .mk-part-card { background:#0f1711; border-color:var(--line); }
   </style>
   <style>
     body { margin:0; background:#f1f5ef; }
@@ -825,7 +851,8 @@
           <button class="adm-tab" data-atab="prods">পণ্য ম্যানেজ</button>
           <button class="adm-tab" data-atab="ords">অর্ডার (<span id="admPendCnt">0</span>)</button>
           <button class="adm-tab" data-atab="cust">কাস্টমার</button>
-          <button class="adm-tab" data-atab="calc">🧮 ক্যালকুলেটর</button>
+          <button class="adm-tab" data-atab="calc">📦 ইনভেন্টরি ম্যানেজ</button>
+          <button class="adm-tab" data-atab="make">🛠️ মেকিং প্রোডাক্ট</button>
           <button class="adm-tab" data-atab="sets">সেটিংস ও Telegram</button>
           <button class="adm-tab" data-atab="seo">SEO / Sitemap / JSON</button>
         </div>
@@ -834,8 +861,9 @@
       <div class="adm-body">
         <div id="monthRemBar" class="month-rem-bar hidden"></div>
         <div id="apane-dash" class="adm-pane on">
-          <div class="adm-kpis" id="admKpis"></div>
-          <div class="adm-card">
+          <div class="dash-top-grid">
+            <div class="adm-kpis" id="admKpis"></div>
+            <div class="adm-card">
             <div class="dash-head">
               <b style="font-size:14.5px">📊 লাভ-ক্ষতি ও ইনভেস্ট হিসাব</b>
               <div class="dash-pills" id="erpPeriodPills">
@@ -847,6 +875,7 @@
             </div>
             <div class="erp-kpis" id="erpKpis"></div>
             <div id="erpMissHint" style="font-size:11.5px;color:#b45309;margin-top:8px;font-weight:600"></div>
+            </div>
           </div>
           <div class="adm-card">
             <div class="dash-head">
@@ -864,6 +893,7 @@
             <div id="dashChartTip" class="dash-chart-tip">যেকোনো বারে ট্যাপ করে ওই দিনের বিক্রি দেখুন</div>
             <div class="dash-chart-wrap" id="dashChart"></div>
           </div>
+          <div class="dash-bottom-grid">
           <div class="adm-card">
             <div class="dash-head">
               <b style="font-size:14.5px">🏆 সেরা বিক্রিত পণ্য (Top 10)</b>
@@ -872,6 +902,7 @@
             <div class="bs-list" id="admBestSellers"></div>
           </div>
           <div class="adm-card"><b style="display:block;margin-bottom:10px">সাম্প্রতিক অর্ডার</b><div id="admRecentOrds" style="overflow-x:auto"></div></div>
+          </div>
         </div>
 
         <div id="apane-prods" class="adm-pane">
@@ -914,6 +945,7 @@
               <option value="all">সব স্ট্যাটাস</option><option>Pending</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option>
             </select>
             <button type="button" id="admExportCsv" class="adm-btn" style="background:#e7f5dc;border:1px solid #b7dfa0;color:var(--gd);white-space:nowrap">📥 CSV এক্সপোর্ট</button>
+            <button type="button" id="admNewOrdBtn" class="adm-btn adm-btn-g" style="white-space:nowrap">+ নতুন অর্ডার</button>
           </div>
           <div class="ao-list" id="admOrdList"></div>
         </div>
@@ -934,7 +966,7 @@
 
         <div id="apane-calc" class="adm-pane">
           <div class="adm-card" style="display:flex;flex-direction:column;gap:10px">
-            <b style="font-size:15px">🧮 ক্রয়-খরচ, ইনভেন্টরি ও লাভ ক্যালকুলেটর</b>
+            <b style="font-size:15px">📦 ইনভেন্টরি ম্যানেজ (চালান, স্টক ও গড় কেনা হিসাব)</b>
             <div class="adm-grid2">
               <div><label style="font-size:11.5px;font-weight:700">চার্ট / চালানের নাম</label><input id="calcTitle" class="adm-inp" placeholder="যেমন: ডিসেম্বর ব্যাটারি চালান" /></div>
               <div><label style="font-size:11.5px;font-weight:700">মোট ডেলিভারি / অন্যান্য খরচ (৳)</label><input id="calcShip" type="number" min="0" class="adm-inp" placeholder="যেমন: 200" value="0" /></div>
@@ -943,11 +975,21 @@
               <div><label style="font-size:11.5px;font-weight:700">সাপ্লায়ার নোট (ঐচ্ছিক)</label><input id="calcSupplier" class="adm-inp" placeholder="যেমন: পাটুয়াটুলী / আল-আমিন ভাই" /></div>
               <div><label style="font-size:11.5px;font-weight:700">টার্গেট লাভ % (প্রস্তাবিত বিক্রয়মূল্য)</label><input id="calcMargin" type="number" min="0" max="500" class="adm-inp" placeholder="যেমন: 30" /></div>
             </div>
-            <div>
-              <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px">ডেলিভারি খরচ কীভাবে ভাগ হবে?</label>
-              <div class="dash-pills" id="calcSplitPills">
-                <button type="button" class="dash-pill on" data-csplit="ratio">দামের অনুপাতে</button>
-                <button type="button" class="dash-pill" data-csplit="qty">প্রতি পিস সমান</button>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
+              <div>
+                <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px">ডেলিভারি খরচ কীভাবে ভাগ হবে?</label>
+                <div class="dash-pills" id="calcSplitPills">
+                  <button type="button" class="dash-pill on" data-csplit="ratio">দামের অনুপাতে</button>
+                  <button type="button" class="dash-pill" data-csplit="qty">প্রতি পিস সমান</button>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:700;display:block;margin-bottom:4px">পণ্যের নতুন কেনা দাম কীভাবে আপডেট হবে?</label>
+                <div class="dash-pills" id="calcAvgPills">
+                  <button type="button" class="dash-pill on" data-cavg="weighted">Weighted গড়</button>
+                  <button type="button" class="dash-pill" data-cavg="simple">সহজ গড় (÷২)</button>
+                  <button type="button" class="dash-pill" data-cavg="last">শেষ চালানের দাম</button>
+                </div>
               </div>
             </div>
             <div id="calcRows"></div>
@@ -961,8 +1003,55 @@
             </div>
           </div>
           <div class="adm-card">
-            <b style="display:block;margin-bottom:8px">📂 সেভ করা চালান ও ক্যালকুলেশন</b>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b>📂 সেভ করা চালান ও ক্যালকুলেশন</b><button type="button" class="adm-btn" id="btnSyncLocalToDb" style="background:#e7f5dc;color:var(--gd);font-size:11.5px;padding:5px 10px">⬆️ লোকাল ডাটা DB-তে সিঙ্ক</button></div>
             <div id="calcHistory"></div>
+          </div>
+        </div>
+
+        <div id="apane-make" class="adm-pane">
+          <div class="adm-card" style="display:flex;flex-direction:column;gap:10px">
+            <b style="font-size:15px">🛠️ মেকিং প্রোডাক্ট (নিজে বানানো পণ্যের খরচ ও প্রোডাক্ট এন্ট্রি)</b>
+            <p style="font-size:12px;color:var(--mute);margin:-4px 0 0">ফ্যান, লাইট বা কাস্টম ব্যাটারি প্যাক বানাতে স্টোরের যেসব পার্টস লাগে তা বেছে নিন—পার্টসের স্টক থেকে অটো মাইনাস হবে না।</p>
+            <div class="adm-grid2">
+              <div class="calc-ac-wrap">
+                <label style="font-size:11.5px;font-weight:700">তৈরি করা পণ্যের নাম (বা স্টোর থেকে খুঁজুন)</label>
+                <input id="mkName" class="adm-inp" placeholder="যেমন: 12 ইঞ্চি রিচার্জেবল ফ্যান" autocomplete="off" />
+                <div class="calc-ac-list hidden" id="mkProdAc"></div>
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:700">বিক্রয়মূল্য (৳)</label>
+                <input id="mkSellPrice" type="number" min="0" class="adm-inp" placeholder="যেমন: 1800" />
+              </div>
+            </div>
+            <div id="mkLinkBadge" class="hidden" style="font-size:11.5px;color:var(--gd);font-weight:700"></div>
+
+            <div>
+              <b style="font-size:13px;display:block;margin-bottom:6px">স্টোর থেকে ব্যবহৃত পার্টস</b>
+              <div id="mkPartsRows"></div>
+              <div class="calc-add-bottom">
+                <button type="button" id="mkAddPartBtn" class="adm-btn" style="background:#e7f5dc;border:1px solid #b7dfa0;color:var(--gd);padding:6px 12px;font-size:12px">+ পার্টস যোগ</button>
+              </div>
+            </div>
+
+            <div style="border-top:1px dashed var(--line);padding-top:10px">
+              <b style="font-size:13px;display:block;margin-bottom:6px">অতিরিক্ত খরচ (তার, গ্লু, সোল্ডারিং, বক্স, শ্রম ইত্যাদি)</b>
+              <div id="mkExtrasRows"></div>
+              <div class="calc-add-bottom">
+                <button type="button" id="mkAddExtBtn" class="adm-btn" style="background:#e7f5dc;border:1px solid #b7dfa0;color:var(--gd);padding:6px 12px;font-size:12px">+ অতিরিক্ত খরচ যোগ</button>
+              </div>
+            </div>
+
+            <div id="mkSummaryBox" class="inv-sum-box"></div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" id="mkSaveRecipeBtn" class="adm-btn" style="flex:1;min-width:150px;background:#e0f2fe;border:1px solid #bae6fd;color:#0369a1;padding:10px">💾 রেসিপি সেভ করুন</button>
+              <button type="button" id="mkPushProdBtn" class="adm-btn adm-btn-g" style="flex:1;min-width:150px;padding:10px">🚀 পণ্য হিসেবে সেভ / আপডেট</button>
+            </div>
+          </div>
+
+          <div class="adm-card">
+            <b style="display:block;margin-bottom:8px">📂 সেভ করা মেকিং প্রোডাক্ট রেসিপি</b>
+            <div id="mkRecipeList"></div>
           </div>
         </div>
 
@@ -1014,6 +1103,16 @@
                 </label>
               </div>
               <p style="font-size:12px;color:var(--mute);margin:4px 0 8px">৩-৪টি কভার ছবি আপলোড করলে অটো স্লাইড হবে ও হাত দিয়ে ডানে-বামে বদলানো যাবে। শুধু ১টি স্লাইড থাকলে নিচে ডট দেখাবে না।</p>
+              <div style="margin:6px 0 10px;padding:9px;border:1px dashed var(--line);border-radius:10px;background:var(--bg)">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+                  <b style="font-size:12.5px">🎨 ডিফল্ট স্লাইডের ব্যাকগ্রাউন্ড ছবি (ঐচ্ছিক)</b>
+                  <button type="button" id="btnRemoveDefBg" class="adm-btn" style="background:#fee2e2;color:#b91c1c;padding:3px 8px;font-size:11px">ছবি মুছুন</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                  <div id="admDefBgPrev" style="width:92px;height:40px;border-radius:8px;border:1px solid var(--line);background:linear-gradient(125deg,#1d7a2d,#2e9622);background-size:cover;background-position:center;flex-shrink:0"></div>
+                  <input id="asDefBgFile" type="file" accept="image/*" style="font-size:12px;flex:1;min-width:150px" />
+                </div>
+              </div>
               <input id="asBannerFile" type="file" accept="image/*" multiple style="font-size:12px;width:100%;margin-bottom:8px" />
               <div id="admBannerList" style="display:flex;gap:8px;flex-wrap:wrap"></div>
             </div>
@@ -1256,6 +1355,65 @@
   <div id="printArea"></div>
 
   <!-- Pick Cost Price from Saved Calculator Modal -->
+  <!-- Manual / Local Order Creator Modal -->
+  <div class="mw" id="admNewOrdMw">
+    <div style="background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:92vh;overflow-y:auto;padding:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px">
+        <b style="font-size:16px">🧾 নতুন অর্ডার তৈরি করুন (লোকাল / ম্যানুয়াল)</b>
+        <button type="button" id="noClose" style="width:30px;height:30px;border-radius:50%;background:var(--bg);font-size:18px;font-weight:700">×</button>
+      </div>
+      <form id="admNewOrdForm" style="display:flex;flex-direction:column;gap:10px">
+        <div class="adm-grid2">
+          <div><label style="font-size:12px;font-weight:700">কাস্টমারের নাম *</label><input id="noName" class="adm-inp" required placeholder="যেমন: রহিম ভাই / লোকাল কাস্টমার" /></div>
+          <div><label style="font-size:12px;font-weight:700">মোবাইল নম্বর (ঐচ্ছিক)</label><input id="noPhone" class="adm-inp" placeholder="01XXXXXXXXX" /></div>
+        </div>
+        <div class="adm-grid2">
+          <div><label style="font-size:12px;font-weight:700">ডেলিভারি ধরন</label>
+            <select id="noArea" class="adm-inp">
+              <option value="local">লোকাল / দোকান থেকে (৳০)</option>
+              <option value="inside">ঢাকার ভেতরে</option>
+              <option value="outside">ঢাকার বাইরে</option>
+            </select>
+          </div>
+          <div><label style="font-size:12px;font-weight:700">পেমেন্ট পদ্ধতি</label>
+            <select id="noPay" class="adm-inp">
+              <option value="Cash">Cash (নগদ)</option>
+              <option value="COD">COD (ক্যাশ অন ডেলিভারি)</option>
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+            </select>
+          </div>
+        </div>
+        <div class="adm-grid2">
+          <div><label style="font-size:12px;font-weight:700">ঠিকানা / নোট</label><input id="noAddr" class="adm-inp" placeholder="দোকান থেকে সংগ্রহ / ঠিকানা" /></div>
+          <div><label style="font-size:12px;font-weight:700">অর্ডার স্ট্যাটাস</label>
+            <select id="noStatus" class="adm-inp">
+              <option value="Delivered">Delivered (স্টক ও কেনা লক হবে)</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <b style="font-size:12.5px;display:block;margin-bottom:6px">অর্ডারের পণ্যসমূহ</b>
+          <div id="noItemsBox"></div>
+          <div class="calc-add-bottom">
+            <button type="button" id="noAddItemBtn" class="adm-btn" style="background:#e7f5dc;border:1px solid #b7dfa0;color:var(--gd);padding:6px 12px;font-size:12px">+ আইটেম যোগ</button>
+          </div>
+        </div>
+        <div class="adm-grid2">
+          <div><label style="font-size:12px;font-weight:700">ডেলিভারি চার্জ (৳)</label><input id="noDel" type="number" min="0" class="adm-inp" value="0" /></div>
+          <div><label style="font-size:12px;font-weight:700">ডিসকাউন্ট (৳)</label><input id="noDisc" type="number" min="0" class="adm-inp" value="0" /></div>
+        </div>
+        <div id="noSumBox" class="inv-sum-box"></div>
+        <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;cursor:pointer">
+          <input id="noOpenMemo" type="checkbox" checked style="accent-color:#3fa50f;width:15px;height:15px" /> অর্ডার তৈরির পরই 🖨️ মেমো খুলুন
+        </label>
+        <button id="noSaveBtn" type="submit" class="adm-btn adm-btn-g" style="padding:10px;font-size:14px">💾 অর্ডার তৈরি করুন</button>
+      </form>
+    </div>
+  </div>
+
   <div class="mw" id="calcPickMw" style="z-index:85">
     <div style="background:#fff;border-radius:18px;max-width:440px;width:100%;max-height:82vh;overflow-y:auto;padding:18px">
       <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px">
@@ -1333,10 +1491,21 @@
       let banners = [];
       try { banners = JSON.parse(localStorage.getItem("sv_hero_banners") || "[]"); } catch(_) {}
       if (Array.isArray(settings.hero_banners) && settings.hero_banners.length) banners = settings.hero_banners;
-      return { showDefault: showDef === null ? true : showDef === "1", banners: Array.isArray(banners) ? banners : [] };
+      let defBg = localStorage.getItem("sv_hero_def_bg") || "";
+      const slidesOnly = [];
+      (Array.isArray(banners) ? banners : []).forEach(u => {
+        if (typeof u === "string" && u.startsWith("__DEFBG__:")) defBg = u.slice(10);
+        else if (u) slidesOnly.push(u);
+      });
+      return { showDefault: showDef === null ? true : showDef === "1", banners: slidesOnly, defBg };
     }
     function renderHeroCarousel() {}
         function renderAdmBanners() {
+      const defPrev = document.getElementById("admDefBgPrev");
+      if (defPrev) {
+        const { defBg } = getBannerConfig();
+        defPrev.style.backgroundImage = defBg ? `url('${defBg}')` : "linear-gradient(125deg,#1d7a2d,#2e9622)";
+      }
       const wrap = document.getElementById("admBannerList");
       const chk = document.getElementById("asShowDefHero");
       if (!wrap || !chk) return;
@@ -1371,9 +1540,11 @@
         let curM = [];
         try { curM = JSON.parse(localStorage.getItem("sv_hero_banners_meta") || "[]"); } catch(_) {}
         curM.splice(idx, 1);
-        localStorage.setItem("sv_hero_banners", JSON.stringify(cur));
+        const _dbg = getBannerConfig().defBg;
+        const _merged = _dbg ? [`__DEFBG__:${_dbg}`, ...cur] : cur;
+        localStorage.setItem("sv_hero_banners", JSON.stringify(_merged));
         localStorage.setItem("sv_hero_banners_meta", JSON.stringify(curM));
-        settings.hero_banners = cur;
+        settings.hero_banners = _merged;
         renderAdmBanners();
         renderHeroCarousel();
         toast("কভার ব্যানার মুছে ফেলা হয়েছে");
@@ -1386,6 +1557,7 @@
     function saveHiddenCats(arr) {
       const clean = [...new Set((arr || []).map(x => String(x).trim()).filter(Boolean))];
       try { localStorage.setItem("sv_hidden_cats", JSON.stringify(clean)); } catch(_) {}
+      try { settings.hidden_cats = clean; db.from("store_settings").update({ hidden_cats: clean }).eq("id", 1).then(()=>{}); } catch(_) {}
       return clean;
     }
     function parseCats(val) {
@@ -1440,16 +1612,120 @@
       document.getElementById("admApp").style.display = session ? "flex" : "none";
       if (session) { await loadAdmAll(); switchAdmTab("dash"); }
     }
+    let dbPurchaseLogsReady = false;
+    let dbMakingRecipesReady = false;
+    function normalizePurchaseLogFromDb(r) {
+      return {
+        id: r.id,
+        created_at: r.created_at || new Date().toISOString(),
+        monthKey: r.month_key || ymKey(r.created_at || r.id),
+        title: r.title || "",
+        supplier_note: r.supplier_note || "",
+        date: r.date_label || (r.created_at ? new Date(r.created_at).toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }) : ""),
+        ship: Number(r.ship || 0),
+        goodsTotal: Number(r.goods_total || 0),
+        grandTotal: Number(r.grand_total || 0),
+        split: r.split_mode || "ratio",
+        avgMode: r.avg_mode || "weighted",
+        rows: Array.isArray(r.rows) ? r.rows : []
+      };
+    }
+    function normalizePurchaseLogToDb(h) {
+      const createdAt = h.created_at || new Date().toISOString();
+      return {
+        id: String(h.id || Date.now()),
+        title: h.title || "",
+        supplier_note: h.supplier_note || "",
+        month_key: h.monthKey || ymKey(createdAt),
+        date_label: h.date || "",
+        ship: Number(h.ship || 0),
+        goods_total: Number(h.goodsTotal || 0),
+        grand_total: Number(h.grandTotal || 0),
+        split_mode: h.split || "ratio",
+        avg_mode: h.avgMode || "weighted",
+        rows: Array.isArray(h.rows) ? h.rows : [],
+        created_at: createdAt
+      };
+    }
+    function normalizeRecipeFromDb(r) {
+      return {
+        id: r.id,
+        name: r.name || "",
+        code: r.code || "",
+        prodId: r.prod_id ?? null,
+        sellPrice: Number(r.sell_price || 0),
+        totalCost: Number(r.total_cost || 0),
+        parts: Array.isArray(r.parts) ? r.parts : [],
+        extras: Array.isArray(r.extras) ? r.extras : [],
+        saved_at: r.saved_at || new Date().toISOString()
+      };
+    }
+    function normalizeRecipeToDb(rc) {
+      return {
+        id: String(rc.id || Date.now()),
+        name: rc.name || "",
+        code: rc.code || "",
+        prod_id: rc.prodId ? Number(rc.prodId) : null,
+        sell_price: Number(rc.sellPrice || 0),
+        total_cost: Number(rc.totalCost || 0),
+        parts: Array.isArray(rc.parts) ? rc.parts : [],
+        extras: Array.isArray(rc.extras) ? rc.extras : [],
+        saved_at: rc.saved_at || new Date().toISOString()
+      };
+    }
+    async function savePurchaseLogToDb(entry) {
+      const cur = getCalcHistory().filter(x => String(x.id) !== String(entry.id));
+      cur.unshift(entry);
+      saveCalcHistory(cur);
+      try {
+        const { error } = await db.from("purchase_logs").upsert(normalizePurchaseLogToDb(entry), { onConflict: "id" });
+        if (!error) dbPurchaseLogsReady = true;
+        return !error;
+      } catch(_) { return false; }
+    }
+    async function deletePurchaseLogFromDb(id) {
+      try { await db.from("purchase_logs").delete().eq("id", String(id)); } catch(_) {}
+    }
+    async function saveMakingRecipeToDb(rec) {
+      const cur = getMakingRecipes().filter(x => String(x.id) !== String(rec.id));
+      cur.unshift(rec);
+      saveMakingRecipes(cur);
+      try {
+        const { error } = await db.from("making_recipes").upsert(normalizeRecipeToDb(rec), { onConflict: "id" });
+        if (!error) dbMakingRecipesReady = true;
+        return !error;
+      } catch(_) { return false; }
+    }
+    async function deleteMakingRecipeFromDb(id) {
+      try { await db.from("making_recipes").delete().eq("id", String(id)); } catch(_) {}
+    }
     async function loadAdmAll() {
-      const [{ data: p }, { data: o }, { data: s }] = await Promise.all([
+      const [{ data: p }, { data: o }, { data: s }, plRes, mrRes] = await Promise.all([
         db.from("products").select("*").order("created_at", { ascending: false }),
         db.from("orders").select("*").order("created_at", { ascending: false }),
-        db.from("store_settings").select("*").eq("id", 1).maybeSingle()
+        db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+        db.from("purchase_logs").select("*").order("created_at", { ascending: false }),
+        db.from("making_recipes").select("*").order("saved_at", { ascending: false })
       ]);
       allProducts = p || [];
       products = allProducts.filter(x => x.is_visible !== false);
       admOrders = o || [];
-      if (s) settings = { ...settings, ...s };
+      if (s) {
+        settings = { ...settings, ...s };
+        if (Array.isArray(s.hidden_cats)) localStorage.setItem("sv_hidden_cats", JSON.stringify(s.hidden_cats));
+        if (s.show_def_hero !== undefined && s.show_def_hero !== null) localStorage.setItem("sv_show_def_hero", s.show_def_hero ? "1" : "0");
+        if (s.drive_backup_url) localStorage.setItem("sv_drive_backup_url", s.drive_backup_url);
+      }
+      if (!plRes.error && Array.isArray(plRes.data)) {
+        dbPurchaseLogsReady = true;
+        const dbLogs = plRes.data.map(normalizePurchaseLogFromDb);
+        if (dbLogs.length > 0) saveCalcHistory(dbLogs);
+      }
+      if (!mrRes.error && Array.isArray(mrRes.data)) {
+        dbMakingRecipesReady = true;
+        const dbRecs = mrRes.data.map(normalizeRecipeFromDb);
+        if (dbRecs.length > 0) saveMakingRecipes(dbRecs);
+      }
       document.getElementById("admPendCnt").textContent = admOrders.filter(x => x.status === "Pending").length;
     }
     function switchAdmTab(t) {
@@ -1461,6 +1737,7 @@
       if (t==="ords") renderAdmOrds();
       if (t==="cust") renderAdmCustomers();
       if (t==="calc") renderCalc();
+      if (t==="make") renderMake();
       if (t==="sets") fillAdmSets();
       if (t==="seo") { const inp = document.getElementById("asDriveUrl"); if (inp) inp.value = localStorage.getItem("sv_drive_backup_url") || ""; if (typeof renderBackupMeta === "function") renderBackupMeta(); }
     }
@@ -1560,7 +1837,7 @@
         </g>`;
       }).join("");
 
-      chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:${Math.min(W, 340)}px;display:block">
+      chartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="205" preserveAspectRatio="xMidYMid meet" style="width:100%;height:205px;max-height:205px;display:block">
         <defs><linearGradient id="svBarGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8cdb35"/><stop offset="100%" stop-color="#2d7d09"/></linearGradient></defs>
         ${gridLines}${bars}
       </svg>`;
@@ -1818,18 +2095,18 @@
       });
     }
 
-    function addPvRow(label = "", price = "") {
+    function addPvRow(label = "", price = "", cost = "") {
       const div = document.createElement("div");
-      div.className = "pv-row";
-      div.innerHTML = `<input class="adm-inp pv-l" placeholder="অপশন নাম (যেমন: 3S)" value="${esc(label)}" /><input class="adm-inp pv-p" type="number" placeholder="দাম (৳)" value="${esc(price)}" /><button type="button" style="color:var(--red);font-weight:700;font-size:18px">×</button>`;
+      div.className = "pv-row pv-row-ext";
+      div.innerHTML = `<input class="adm-inp pv-l" placeholder="অপশন নাম" value="${esc(label)}" /><input class="adm-inp pv-p" type="number" placeholder="বিক্রয় ৳" value="${esc(price)}" /><input class="adm-inp pv-c" type="number" step="0.01" placeholder="কেনা ৳" value="${esc(cost??"")}" /><button type="button" style="color:var(--red);font-weight:700;font-size:18px;background:none;border:0;cursor:pointer">×</button>`;
       div.querySelector("button").onclick = () => div.remove();
       document.getElementById("pvRows").appendChild(div);
     }
 
-    function addAoRow(label = "", price = "", locked = false) {
+    function addAoRow(label = "", price = "", locked = false, cost = "") {
       const div = document.createElement("div");
-      div.className = "ao-row ao-row-ext";
-      div.innerHTML = `<input class="adm-inp ao-l" placeholder="অপশন নাম" value="${esc(label)}" /><input class="adm-inp ao-p" type="number" placeholder="+৳" value="${esc(price)}" /><label class="ao-lock-lbl" title="বিল্ট-ইন লক"><input type="checkbox" class="ao-lk" ${locked?"checked":""} style="accent-color:#3fa50f;width:14px;height:14px"/>🔒</label><button type="button" style="color:var(--red);font-weight:700;font-size:18px;background:none;border:0;cursor:pointer">×</button>`;
+      div.className = "ao-row ao-row-cost";
+      div.innerHTML = `<input class="adm-inp ao-l" placeholder="অপশন নাম" value="${esc(label)}" /><input class="adm-inp ao-p" type="number" placeholder="+বিক্রয়" value="${esc(price)}" /><input class="adm-inp ao-c" type="number" step="0.01" placeholder="+কেনা" value="${esc(cost??"")}" /><label class="ao-lock-lbl" title="বিল্ট-ইন লক"><input type="checkbox" class="ao-lk" ${locked?"checked":""} style="accent-color:#3fa50f;width:14px;height:14px"/>🔒</label><button type="button" style="color:var(--red);font-weight:700;font-size:18px;background:none;border:0;cursor:pointer">×</button>`;
       div.querySelector("button").onclick = () => div.remove();
       document.getElementById("aoRows").appendChild(div);
     }
@@ -1878,9 +2155,9 @@
         document.getElementById("apfVarLabel").value = p.variant_label || "কালার / ধরন";
         document.getElementById("apfSimpleVars").value = Array.isArray(p.simple_variants) ? p.simple_variants.join(", ") : "";
         document.getElementById("apfPricedLabel").value = p.priced_label || "অপশন / প্যাকেজ";
-        (Array.isArray(p.priced_variants) ? p.priced_variants : []).forEach(v => addPvRow(v.label, v.price));
+        (Array.isArray(p.priced_variants) ? p.priced_variants : []).forEach(v => addPvRow(v.label, v.price, v.cost ?? ""));
         document.getElementById("apfAddonLabel").value = p.addon_label || "অতিরিক্ত অপশন (ঐচ্ছিক)";
-        (Array.isArray(p.addon_options) ? p.addon_options : []).forEach(v => addAoRow(v.label, v.price, !!v.locked));
+        (Array.isArray(p.addon_options) ? p.addon_options : []).forEach(v => addAoRow(v.label, v.price, !!v.locked, v.cost ?? ""));
         const _pm = getProdMeta(p);
         document.getElementById("apfCost").value = _pm.cost_price !== null && _pm.cost_price !== "" && _pm.cost_price !== undefined ? _pm.cost_price : "";
         document.getElementById("apfStockQty").value = _pm.stock_qty !== null && _pm.stock_qty !== "" && _pm.stock_qty !== undefined ? _pm.stock_qty : "";
@@ -2460,15 +2737,18 @@
         if (clash) return toast(`র‍্যাংক #${popNum} আগেই "${clash.name}" পণ্যে দেওয়া আছে!`);
       }
       const simpleVars = document.getElementById("apfSimpleVars").value.split(",").map(s=>s.trim()).filter(Boolean);
-      const pricedVars = Array.from(document.querySelectorAll("#pvRows .pv-row")).map(r => ({
-        label: r.querySelector(".pv-l").value.trim(),
-        price: Number(r.querySelector(".pv-p").value || 0)
-      })).filter(v => v.label);
-      const addonOpts = Array.from(document.querySelectorAll("#aoRows .ao-row")).map(r => ({
-        label: r.querySelector(".ao-l").value.trim(),
-        price: Number(r.querySelector(".ao-p").value || 0),
-        locked: !!r.querySelector(".ao-lk")?.checked
-      })).filter(v => v.label);
+      const pricedVars = Array.from(document.querySelectorAll("#pvRows .pv-row")).map(r => {
+        const cRaw = (r.querySelector(".pv-c")?.value || "").trim();
+        const o = { label: r.querySelector(".pv-l").value.trim(), price: Number(r.querySelector(".pv-p").value || 0) };
+        if (cRaw !== "" && !isNaN(Number(cRaw))) o.cost = Number(cRaw);
+        return o;
+      }).filter(v => v.label);
+      const addonOpts = Array.from(document.querySelectorAll("#aoRows .ao-row")).map(r => {
+        const cRaw = (r.querySelector(".ao-c")?.value || "").trim();
+        const o = { label: r.querySelector(".ao-l").value.trim(), price: Number(r.querySelector(".ao-p").value || 0), locked: !!r.querySelector(".ao-lk")?.checked };
+        if (cRaw !== "" && !isNaN(Number(cRaw))) o.cost = Number(cRaw);
+        return o;
+      }).filter(v => v.label);
 
       const btn = document.getElementById("apfSave"); btn.disabled = true; btn.textContent = "সেভ হচ্ছে...";
       if (!selectedProdCats.length) { btn.disabled = false; btn.textContent = "সেভ করুন"; return toast("অন্তত ১টি ক্যাটালগ সিলেক্ট করুন!"); }
@@ -2580,8 +2860,36 @@
     };
     document.getElementById("asShowDefHero").onchange = e => {
       localStorage.setItem("sv_show_def_hero", e.target.checked ? "1" : "0");
+      try { settings.show_def_hero = !!e.target.checked; db.from("store_settings").update({ show_def_hero: !!e.target.checked }).eq("id", 1).then(()=>{}); } catch(_) {}
       renderHeroCarousel();
     };
+    async function saveHeroDefBg(url) {
+      const { banners } = getBannerConfig();
+      const next = url ? [`__DEFBG__:${url}`, ...banners] : [...banners];
+      try {
+        localStorage.setItem("sv_hero_def_bg", url || "");
+        localStorage.setItem("sv_hero_banners", JSON.stringify(next));
+      } catch(_) {}
+      settings.hero_banners = next;
+      renderAdmBanners();
+      await db.from("store_settings").update({ hero_banners: next }).eq("id", 1);
+    }
+    const _defBgInp = document.getElementById("asDefBgFile");
+    if (_defBgInp) _defBgInp.onchange = async e => {
+      const file = (e.target.files || [])[0];
+      if (!file) return;
+      const path = `hero-def-bg-${Date.now()}.${file.name.split(".").pop()}`;
+      const { error } = await db.storage.from("product-images").upload(path, file, { upsert: true });
+      if (error) return toast("আপলোড ব্যর্থ: " + error.message);
+      const pubUrl = db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+      await saveHeroDefBg(pubUrl);
+      e.target.value = "";
+      toast("ডিফল্ট ব্যাকগ্রাউন্ড ছবি সেভ হয়েছে!");
+    };
+    document.getElementById("btnRemoveDefBg")?.addEventListener("click", async () => {
+      await saveHeroDefBg("");
+      toast("ডিফল্ট ব্যাকগ্রাউন্ড ছবি মুছে ফেলা হয়েছে!");
+    });
     document.getElementById("asBannerFile").onchange = async e => {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
@@ -2592,8 +2900,10 @@
         if (error) { toast("ব্যানার আপলোড ব্যর্থ: " + error.message); continue; }
         cur.push(db.storage.from("product-images").getPublicUrl(pth).data.publicUrl);
       }
-      localStorage.setItem("sv_hero_banners", JSON.stringify(cur));
-      settings.hero_banners = cur;
+      const _dbg2 = getBannerConfig().defBg;
+      const _merged2 = _dbg2 ? [`__DEFBG__:${_dbg2}`, ...cur] : cur;
+      localStorage.setItem("sv_hero_banners", JSON.stringify(_merged2));
+      settings.hero_banners = _merged2;
       e.target.value = "";
       renderAdmBanners();
       renderHeroCarousel();
@@ -2809,11 +3119,26 @@
           });
           if (addedLogs > 0) {
             curLogs.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
-            saveCalcHistory(curLogs.slice(0, 120));
+            saveCalcHistory(curLogs);
+            try { await db.from("purchase_logs").upsert(curLogs.map(normalizePurchaseLogToDb), { onConflict: "id" }); } catch(_) {}
             notes.push(`${addedLogs}টি চালান লগ`);
           }
         }
 
+        if (Array.isArray(d?.making_recipes) && d.making_recipes.length) {
+          const curR = getMakingRecipes();
+          const seenR = new Set(curR.map(x => String(x.id || "")));
+          let addedR = 0;
+          d.making_recipes.forEach(rc => {
+            if (!rc || (rc.id && seenR.has(String(rc.id)))) return;
+            curR.push(rc); addedR++;
+          });
+          if (addedR > 0) {
+            saveMakingRecipes(curR);
+            try { await db.from("making_recipes").upsert(curR.map(normalizeRecipeToDb), { onConflict: "id" }); } catch(_) {}
+            notes.push(`${addedR}টি মেকিং রেসিপি`);
+          }
+        }
         await loadAdmAll();
         renderAdmDash();
         renderAdmProds();
@@ -2841,7 +3166,8 @@
         type: "store",
         exported_at: new Date().toISOString(),
         settings,
-        products: enrichedProducts
+        products: enrichedProducts,
+        making_recipes: getMakingRecipes()
       };
     }
     function recordStoreExport() {
@@ -3199,6 +3525,7 @@
       return {
         cost_price: (p.cost_price !== undefined && p.cost_price !== null) ? p.cost_price : (local.cost_price ?? null),
         stock_qty: (p.stock_qty !== undefined && p.stock_qty !== null) ? p.stock_qty : (local.stock_qty ?? null),
+        chalan_qty: (p.chalan_qty !== undefined && p.chalan_qty !== null) ? Number(p.chalan_qty) : (local.chalan_qty ?? null),
         admin_note: (p.admin_note !== undefined && p.admin_note !== null && p.admin_note !== "") ? p.admin_note : (local.admin_note || ""),
         svar_required: (p.svar_required !== undefined && p.svar_required !== null) ? !!p.svar_required : !!local.svar_required,
         pvar_required: (p.pvar_required !== undefined && p.pvar_required !== null) ? !!p.pvar_required : !!local.pvar_required
@@ -3243,6 +3570,35 @@
       if (nm) return allProducts.find(p => String(p.name || "").trim().toLowerCase() === nm) || null;
       return null;
     }
+    function getLiveItemUnitCost(it) {
+      const p = findProdByItem(it);
+      if (!p) return null;
+      const m = getProdMeta(p);
+      let base = (m && m.cost_price !== null && m.cost_price !== undefined && m.cost_price !== "" && Number(m.cost_price) > 0)
+        ? Number(m.cost_price)
+        : null;
+      // 1) Priced Variant overrides base cost if pv.cost is set
+      if (it.pVar && Array.isArray(p.priced_variants)) {
+        const pvKey = String(it.pVar).split("(")[0].trim().toLowerCase();
+        const pv = p.priced_variants.find(v => String(v.label || "").trim().toLowerCase() === pvKey);
+        if (pv && pv.cost !== undefined && pv.cost !== null && pv.cost !== "" && Number(pv.cost) > 0) {
+          base = Number(pv.cost);
+        }
+      }
+      if (base === null || base <= 0) return null;
+      // 2) Add-ons add their cost if ao.cost is set
+      if (Array.isArray(it.addons) && Array.isArray(p.addon_options)) {
+        it.addons.forEach(a => {
+          const al = String((typeof a === "string" ? a : a?.label) || "").split("(")[0].trim().toLowerCase();
+          if (!al) return;
+          const ao = p.addon_options.find(x => String(x.label || "").trim().toLowerCase() === al);
+          if (ao && ao.cost !== undefined && ao.cost !== null && ao.cost !== "" && Number(ao.cost) > 0) {
+            base += Number(ao.cost);
+          }
+        });
+      }
+      return Number(base.toFixed(2));
+    }
     function calcOrderProfit(o) {
       const items = Array.isArray(o.items) ? o.items : [];
       const custDel = Number(o.delivery_charge || 0);
@@ -3264,11 +3620,7 @@
           cp = Number(snapArr[idx]);
           isLocked = true;
         } else {
-          const p = findProdByItem(it);
-          const m = p ? getProdMeta(p) : null;
-          if (m && m.cost_price !== null && m.cost_price !== undefined && m.cost_price !== "" && Number(m.cost_price) > 0) {
-            cp = Number(m.cost_price);
-          }
+          cp = getLiveItemUnitCost(it);
         }
         if (cp === null || cp <= 0) {
           missing.push(it.name || it.code || "পণ্য");
@@ -3304,11 +3656,10 @@
         }
         // Snapshot current weighted-avg cost_price for each item at delivery moment
         const snapItems = items.map(it => {
-          const p = findProdByItem(it);
-          const m = p ? getProdMeta(p) : null;
+          const liveCp = getLiveItemUnitCost(it);
           const cp = (it.unit_cost !== undefined && it.unit_cost !== null && Number(it.unit_cost) > 0)
             ? Number(it.unit_cost)
-            : ((m && m.cost_price !== null && m.cost_price !== undefined && Number(m.cost_price) > 0) ? Number(m.cost_price) : null);
+            : liveCp;
           return cp !== null ? { ...it, unit_cost: cp } : { ...it };
         });
         const snapArr = snapItems.map(it => (it.unit_cost !== undefined && it.unit_cost !== null) ? Number(it.unit_cost) : null);
@@ -3583,19 +3934,24 @@
 
     // === Admin Cost / Landed Price & Inventory Sync Calculator ===
     let calcSplit = "ratio";
-    let calcItems = [{ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false }];
+    let calcAvgMode = "weighted"; // "weighted" | "simple" | "last" 
+    let calcItems = [{ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false, includeCost: true }];
     function getCalcHistory() {
       try { const a = JSON.parse(localStorage.getItem("sv_cost_calcs") || "[]"); return Array.isArray(a) ? a : []; } catch(_) { return []; }
     }
     function saveCalcHistory(arr) {
       try { localStorage.setItem("sv_cost_calcs", JSON.stringify(arr)); } catch(_) {}
     }
-    function computeWeightedAvg(oldStock, oldCost, addQty, newLanded) {
-      const os = Math.max(0, Number(oldStock || 0));
+    function computeNewCost(oldBasisQty, oldCost, addQty, newLanded, mode) {
       const oc = Number(oldCost || 0);
+      const nl = Number(newLanded || 0);
+      if (oc <= 0) return Number(nl.toFixed(2));
+      if (mode === "last") return Number(nl.toFixed(2));
+      if (mode === "simple") return Number(((oc + nl) / 2).toFixed(2));
+      const oq = Math.max(0, Number(oldBasisQty || 0));
       const nq = Math.max(0, Number(addQty || 0));
-      if (os > 0 && oc > 0 && nq > 0) return Number((((os * oc) + (nq * newLanded)) / (os + nq)).toFixed(2));
-      return Number(Number(newLanded).toFixed(2));
+      if (oq > 0 && nq > 0) return Number((((oq * oc) + (nq * nl)) / (oq + nq)).toFixed(2));
+      return Number(nl.toFixed(2));
     }
     function computeCalcRows(items, ship, splitMode) {
       const valid = items.filter(r => Number(r.qty) > 0 && r.price !== "" && Number(r.price) >= 0);
@@ -3621,8 +3977,10 @@
         const prod = r.code ? allProducts.find(p => String(p.code) === String(r.code)) : null;
         const pm = prod ? getProdMeta(prod) : null;
         const oldStock = (pm && pm.stock_qty !== null && pm.stock_qty !== undefined && pm.stock_qty !== "") ? Number(pm.stock_qty) : 0;
+        const oldChalanQty = (pm && pm.chalan_qty !== null && pm.chalan_qty !== undefined && pm.chalan_qty !== "") ? Number(pm.chalan_qty) : 0;
+        const oldBasisQty = oldChalanQty > 0 ? oldChalanQty : oldStock;
         const oldCost = (pm && pm.cost_price !== null && pm.cost_price !== undefined && pm.cost_price !== "") ? Number(pm.cost_price) : 0;
-        const newAvg = prod ? computeWeightedAvg(oldStock, oldCost, q, landed) : Number(landed.toFixed(2));
+        const newAvg = prod ? computeNewCost(oldBasisQty, oldCost, q, landed, calcAvgMode) : Number(landed.toFixed(2));
         const newStock = oldStock + q;
         const sellPrice = prod ? Number(displayPrice(prod).price || prod.price || 0) : 0;
         return {
@@ -3641,7 +3999,8 @@
           newAvg,
           newStock,
           sellPrice,
-          synced: !!r.synced
+          synced: !!r.synced,
+          includeCost: prod ? true : (r.includeCost !== false)
         };
       });
     }
@@ -3650,10 +4009,16 @@
       if (!prod) { toast("আগে সার্চ করে স্টোরের পণ্য সিলেক্ট করুন!"); return false; }
       const newCost = row.newAvg;
       const newStk = row.newStock;
-      setProdMetaLocal(prod.code, { cost_price: newCost, stock_qty: newStk });
+      const _prevCq = Number(getProdMeta(prod).chalan_qty || 0);
+      const _nextCq = _prevCq + Number(row.qty || 0);
+      setProdMetaLocal(prod.code, { cost_price: newCost, stock_qty: newStk, chalan_qty: _nextCq });
       prod.cost_price = newCost;
       prod.stock_qty = newStk;
-      const { error } = await db.from("products").update({ cost_price: newCost, stock_qty: newStk, in_stock: true }).eq("id", prod.id);
+      prod.chalan_qty = _nextCq;
+      let { error } = await db.from("products").update({ cost_price: newCost, stock_qty: newStk, chalan_qty: _nextCq, in_stock: true }).eq("id", prod.id);
+      if (error && /chalan_qty/.test(String(error.message || ""))) {
+        ({ error } = await db.from("products").update({ cost_price: newCost, stock_qty: newStk, in_stock: true }).eq("id", prod.id));
+      }
       if (error && /(cost_price|stock_qty)/.test(String(error.message || ""))) {
         await db.from("products").update({ in_stock: true }).eq("id", prod.id);
       }
@@ -3666,7 +4031,8 @@
       const ship = Number(document.getElementById("calcShip")?.value || 0);
       const marginPct = Number(document.getElementById("calcMargin")?.value || 0);
       const rows = computeCalcRows(calcItems, ship, calcSplit);
-      const goods = rows.reduce((s, r) => s + r.qty * r.base, 0);
+      const goods = rows.filter(r => r.includeCost).reduce((s, r) => s + r.qty * r.base, 0);
+      const nonInvest = rows.filter(r => !r.includeCost).reduce((s, r) => s + r.qty * r.base, 0);
       const grand = goods + ship;
       if (!rows.length) { box.innerHTML = `<div style="font-size:12.5px;color:var(--mute)">উপরে পণ্য, পরিমাণ ও দর বসালে আসল কেনা দাম, গড় খরচ ও স্টক হিসাব এখানে দেখাবে।</div>`; return; }
       let expRev = 0, expCostLinked = 0;
@@ -3675,11 +4041,12 @@
       box.innerHTML = `
         <div class="inv-sum-row"><span>পণ্যের মোট দাম</span><b class="num">৳${goods.toFixed(2).replace(/\.00$/,"")}</b></div>
         <div class="inv-sum-row"><span>ডেলিভারি / খরচ</span><b class="num">৳${ship.toFixed(2).replace(/\.00$/,"")}</b></div>
-        <div class="inv-sum-row" style="border-top:1px dashed #c6e0b8;padding-top:4px"><span>সর্বমোট ইনভেস্ট</span><b class="num" style="font-size:15px;color:var(--gd)">৳${grand.toFixed(2).replace(/\.00$/,"")}</b></div>
+        <div class="inv-sum-row" style="border-top:1px dashed #c6e0b8;padding-top:4px"><span>সর্বমোট ইনভেস্ট (খরচে যোগ হবে)</span><b class="num" style="font-size:15px;color:var(--gd)">৳${grand.toFixed(2).replace(/\.00$/,"")}</b></div>
+        ${nonInvest > 0 ? `<div class="inv-sum-row" style="font-size:11.5px;color:var(--mute)"><span>শুধু হিসাব (বাদ দেওয়া)</span><b class="num">৳${nonInvest.toFixed(2).replace(/\.00$/,"")}</b></div>` : ""}
         ${expRev > 0 ? `<div class="inv-sum-row" style="font-size:12px"><span>সম্ভাব্য বিক্রি (সিঙ্ক করা পণ্য)</span><b class="num">৳${Math.round(expRev)} (লাভ: <span style="color:${expProf>=0?"var(--gd)":"#dc2626"}">৳${Math.round(expProf)}</span>)</b></div>` : ""}
         <div style="overflow-x:auto">
         <table class="calc-res-tbl">
-          <thead><tr><th>পণ্য</th><th>পিস</th><th>ল্যান্ডেড</th><th>গড় কেনা</th><th>বিক্রয়</th><th>স্টক</th><th style="text-align:right">সিঙ্ক</th></tr></thead>
+          <thead><tr><th>পণ্য</th><th>পিস</th><th>ল্যান্ডেড</th><th>${calcAvgMode==="last"?"শেষ দাম":(calcAvgMode==="simple"?"গড় (÷২)":"Weighted")}</th><th>বিক্রয়</th><th>স্টক</th><th style="text-align:right">সিঙ্ক</th></tr></thead>
           <tbody>${rows.map(r => {
             const sug = marginPct > 0 ? Math.round(r.landed * (1 + marginPct / 100)) : 0;
             return `<tr>
@@ -3722,7 +4089,9 @@
             </div>
             <button type="button" data-cr="${i}" class="cat-ic del" title="বাদ দিন">×</button>
           </div>
-          ${prod ? `<div class="calc-link-badge"><span>🔗 #${esc(prod.code)}</span><span>বর্তমান স্টক: ${pm.stock_qty ?? 0}</span><span>কেনা: ${pm.cost_price ? "৳"+pm.cost_price : "নেই"}</span><button type="button" data-cunlink="${i}" style="border:0;background:transparent;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer">লিংক বাদ</button></div>` : ""}
+          ${prod
+            ? `<div class="calc-link-badge"><span>🔗 #${esc(prod.code)}</span><span>বর্তমান স্টক: ${pm.stock_qty ?? 0}</span><span>কেনা: ${pm.cost_price ? "৳"+pm.cost_price : "নেই"}</span><button type="button" data-cunlink="${i}" style="border:0;background:transparent;color:#b91c1c;font-size:11px;font-weight:700;cursor:pointer">লিংক বাদ</button></div>`
+            : `<label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:${r.includeCost===false?"var(--mute)":"var(--gd)"};cursor:pointer"><input type="checkbox" data-cinc="${i}" ${r.includeCost===false?"":"checked"} style="accent-color:#3fa50f;width:14px;height:14px"/> ${r.includeCost===false?"শুধু হিসাব (ইনভেস্টে যোগ হবে না)":"খরচ হিসেবে ইনভেস্টে যোগ করুন (প্যাকিং / অন্যান্য)"}</label>`}
           <div class="calc-item-bot">
             <input class="adm-inp" type="number" min="1" data-ck="qty" data-ci="${i}" value="${esc(r.qty)}" placeholder="পিস" />
             <input class="adm-inp" type="number" min="0" step="0.01" data-ck="price" data-ci="${i}" value="${esc(r.price)}" placeholder="${r.priceMode==="total"?"মোট দাম ৳":"একক দর ৳"}" />
@@ -3749,7 +4118,10 @@
               else {
                 ac.innerHTML = matches.map(p => {
                   const pm = getProdMeta(p);
-                  return `<button type="button" class="calc-ac-item" data-pick-p="${p.id}" data-pick-i="${i}"><span><b>${esc(p.name)}</b> <small style="color:var(--mute)">#${esc(p.code)}</small></span><span style="font-size:11px;color:var(--gd);font-weight:700">স্টক:${pm.stock_qty??0}</span></button>`;
+                  const thumb = (p.images && p.images[0])
+                    ? `<img src="${esc(p.images[0])}" style="width:32px;height:32px;border-radius:7px;object-fit:cover;flex-shrink:0;border:1px solid var(--line)" loading="lazy"/>`
+                    : `<span style="width:32px;height:32px;border-radius:7px;background:var(--bg);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px">⚡</span>`;
+                  return `<button type="button" class="calc-ac-item" data-pick-p="${p.id}" data-pick-i="${i}"><span style="display:flex;align-items:center;gap:8px;min-width:0">${thumb}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.name)}</b> <small style="color:var(--mute)">#${esc(p.code)}</small></span></span><span style="font-size:11px;color:var(--gd);font-weight:700;white-space:nowrap">স্টক:${pm.stock_qty??0}</span></button>`;
                 }).join("");
                 ac.classList.remove("hidden");
                 ac.querySelectorAll("[data-pick-p]").forEach(b => b.onclick = () => {
@@ -3775,6 +4147,11 @@
         calcItems[i].synced = false;
         renderCalc();
       });
+      box.querySelectorAll("[data-cinc]").forEach(cb => cb.onchange = () => {
+        const i = Number(cb.dataset.cinc);
+        calcItems[i].includeCost = cb.checked;
+        renderCalc();
+      });
       box.querySelectorAll("[data-cunlink]").forEach(b => b.onclick = () => {
         const i = Number(b.dataset.cunlink);
         calcItems[i].code = ""; calcItems[i].prodId = null; calcItems[i].synced = false;
@@ -3782,7 +4159,7 @@
       });
       box.querySelectorAll("[data-cr]").forEach(b => b.onclick = () => {
         const i = Number(b.dataset.cr);
-        if (calcItems.length <= 1) { calcItems = [{ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false }]; }
+        if (calcItems.length <= 1) { calcItems = [{ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false, includeCost: true }]; }
         else calcItems.splice(i, 1);
         renderCalc();
       });
@@ -3825,15 +4202,52 @@
         const mw = document.getElementById("admDelMw");
         mw.classList.add("on"); syncScrollLock();
         document.getElementById("admDelNo").onclick = () => { mw.classList.remove("on"); syncScrollLock(); };
-        document.getElementById("admDelYes").onclick = () => {
+        document.getElementById("admDelYes").onclick = async () => {
           mw.classList.remove("on"); syncScrollLock();
-          const cur = getCalcHistory(); cur.splice(idx, 1); saveCalcHistory(cur);
+          const cur = getCalcHistory(); const removed = cur.splice(idx, 1)[0]; saveCalcHistory(cur);
+          if (removed?.id) await deletePurchaseLogFromDb(removed.id);
           renderCalcHistory(); renderAdmDash(); toast("ক্যালকুলেশন চার্ট মুছে ফেলা হয়েছে");
         };
       });
     }
+
+    document.getElementById("btnSyncLocalToDb")?.addEventListener("click", async () => {
+      const btn = document.getElementById("btnSyncLocalToDb");
+      const orig = btn.textContent;
+      btn.disabled = true; btn.textContent = "সিঙ্ক হচ্ছে...";
+      let okLogs = 0, okRec = 0, okCq = 0, errs = [];
+      try {
+        const logs = getCalcHistory();
+        if (logs.length) {
+          const { error } = await db.from("purchase_logs").upsert(logs.map(normalizePurchaseLogToDb), { onConflict: "id" });
+          if (error) errs.push("চালান: " + error.message); else okLogs = logs.length;
+        }
+        const recs = getMakingRecipes();
+        if (recs.length) {
+          const { error } = await db.from("making_recipes").upsert(recs.map(normalizeRecipeToDb), { onConflict: "id" });
+          if (error) errs.push("রেসিপি: " + error.message); else okRec = recs.length;
+        }
+        let meta = {};
+        try { meta = JSON.parse(localStorage.getItem("sv_prod_meta") || "{}"); } catch(_) {}
+        for (const p of allProducts) {
+          const cq = meta[String(p.code)]?.chalan_qty;
+          if (cq !== undefined && cq !== null && Number(cq) > 0 && Number(p.chalan_qty || 0) !== Number(cq)) {
+            const { error } = await db.from("products").update({ chalan_qty: Number(cq) }).eq("id", p.id);
+            if (!error) { p.chalan_qty = Number(cq); okCq++; }
+            else if (!errs.some(x => x.includes("chalan_qty"))) errs.push("chalan_qty: " + error.message);
+          }
+        }
+        if (errs.length) toast("⚠️ আগে Supabase SQL রান করুন! (" + errs[0] + ")");
+        else toast(`✅ DB সিঙ্ক সম্পন্ন: ${okLogs}টি চালান, ${okRec}টি রেসিপি, ${okCq}টি chalan_qty!`);
+      } catch(e) {
+        toast("সিঙ্ক ত্রুটি: " + (e.message || e));
+      } finally {
+        btn.disabled = false; btn.textContent = orig;
+      }
+    });
+
     document.getElementById("calcAddRow")?.addEventListener("click", () => {
-      calcItems.push({ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false });
+      calcItems.push({ name: "", code: "", prodId: null, qty: 1, price: "", priceMode: "unit", synced: false, includeCost: true });
       renderCalc();
     });
     document.getElementById("calcShip")?.addEventListener("input", renderCalcResults);
@@ -3841,6 +4255,11 @@
     document.querySelectorAll("[data-csplit]").forEach(b => b.onclick = () => {
       calcSplit = b.dataset.csplit;
       document.querySelectorAll("[data-csplit]").forEach(x => x.classList.toggle("on", x === b));
+      renderCalcResults();
+    });
+    document.querySelectorAll("[data-cavg]").forEach(b => b.onclick = () => {
+      calcAvgMode = b.dataset.cavg;
+      document.querySelectorAll("[data-cavg]").forEach(x => x.classList.toggle("on", x === b));
       renderCalcResults();
     });
     document.getElementById("calcSyncAllBtn")?.addEventListener("click", async () => {
@@ -3854,18 +4273,28 @@
       renderAdmDash();
       toast(`✅ ${okCnt}টি পণ্যে স্টক ও গড় কেনা দাম সিঙ্ক হয়েছে!`);
     });
-    document.getElementById("calcSaveBtn")?.addEventListener("click", () => {
+    document.getElementById("calcSaveBtn")?.addEventListener("click", async () => {
       const ship = Number(document.getElementById("calcShip").value || 0);
       const rows = computeCalcRows(calcItems, ship, calcSplit);
       if (!rows.length) return toast("অন্তত ১টি পণ্যের নাম/দর দিন!");
-      const goodsTotal = Number(rows.reduce((s, r) => s + r.qty * r.base, 0).toFixed(2));
+      // Auto-sync any linked store products that haven't been synced yet (never double-syncs!)
+      let autoSynced = 0;
+      for (const r of rows) {
+        if (r.prodId && !r.synced) {
+          if (await syncCalcRowToProduct(r)) {
+            r.synced = true;
+            autoSynced++;
+          }
+        }
+      }
+      const investRows = rows.filter(r => r.includeCost);
+      const goodsTotal = Number(investRows.reduce((s, r) => s + r.qty * r.base, 0).toFixed(2));
       const grandTotal = Number((goodsTotal + ship).toFixed(2));
       const nowIso = new Date().toISOString();
       const title = document.getElementById("calcTitle").value.trim() || `চালান (${new Date().toLocaleDateString("bn-BD")})`;
       const supplier_note = (document.getElementById("calcSupplier")?.value || "").trim();
-      const hist = getCalcHistory();
-      hist.unshift({
-        id: Date.now(),
+      const entry = {
+        id: String(Date.now()),
         created_at: nowIso,
         monthKey: ymKey(nowIso),
         title,
@@ -3875,12 +4304,17 @@
         goodsTotal,
         grandTotal,
         split: calcSplit,
-        rows
-      });
-      saveCalcHistory(hist.slice(0, 120));
+        avgMode: calcAvgMode,
+        rows: investRows
+      };
+      const dbOk = await savePurchaseLogToDb(entry);
+      renderCalcResults();
       renderCalcHistory();
+      renderAdmProds();
       renderAdmDash();
-      toast("চালান ও ইনভেস্ট হিসাব সেভ হয়েছে!");
+      toast(autoSynced > 0
+        ? `✅ চালান ${dbOk ? "ডাটাবেজে সেভ" : "লোকাল সেভ"} ও ${autoSynced}টি পণ্যে অটো-সিঙ্ক হয়েছে!`
+        : (dbOk ? "✅ চালান ও ইনভেস্ট হিসাব ডাটাবেজে সেভ হয়েছে!" : "চালান লোকাল সেভ হয়েছে (SQL রান করুন)"));
     });
 
     // Pick Cost Price from Calculator History inside Product Modal
@@ -3888,7 +4322,7 @@
       const hist = getCalcHistory();
       const body = document.getElementById("calcPickBody");
       if (!hist.length) {
-        body.innerHTML = `<div style="text-align:center;color:var(--mute);padding:20px 10px;font-size:13px">আগে <b>🧮 ক্যালকুলেটর</b> ট্যাব থেকে একটি হিসাব সেভ করুন।</div>`;
+        body.innerHTML = `<div style="text-align:center;color:var(--mute);padding:20px 10px;font-size:13px">আগে <b>📦 ইনভেন্টরি ম্যানেজ</b> ট্যাব থেকে একটি হিসাব সেভ করুন।</div>`;
       } else {
         body.innerHTML = hist.map(h => `
           <div style="margin-bottom:10px">
@@ -3905,6 +4339,415 @@
       document.getElementById("calcPickMw").classList.add("on");
     });
     document.getElementById("calcPickClose")?.addEventListener("click", () => document.getElementById("calcPickMw").classList.remove("on"));
+
+
+    // === Making Product (Custom Built Product Cost & Recipe Branch — No Parts Stock Deduction) ===
+    let mkParts = [{ name: "", code: "", prodId: null, qty: 1, unitCost: "" }];
+    let mkExtras = [];
+    let mkLinkedProdId = null, mkLinkedCode = "";
+    function getMakingRecipes() {
+      try { const a = JSON.parse(localStorage.getItem("sv_making_recipes") || "[]"); return Array.isArray(a) ? a : []; } catch(_) { return []; }
+    }
+    function saveMakingRecipes(arr) {
+      try { localStorage.setItem("sv_making_recipes", JSON.stringify(arr)); } catch(_) {}
+    }
+    function computeMakingTotals() {
+      const partsTotal = mkParts.reduce((s, r) => s + Math.max(0, Number(r.qty || 0)) * Math.max(0, Number(r.unitCost || 0)), 0);
+      const extrasAll = mkExtras.reduce((s, r) => s + Math.max(0, Number(r.amount || 0)), 0);
+      const extrasInvest = mkExtras.filter(r => r.includeInvest).reduce((s, r) => s + Math.max(0, Number(r.amount || 0)), 0);
+      const totalCost = partsTotal + extrasAll;
+      const sell = Number(document.getElementById("mkSellPrice")?.value || 0);
+      const profit = sell > 0 ? (sell - totalCost) : null;
+      const pct = (sell > 0 && profit !== null) ? Math.round((profit / sell) * 100) : null;
+      return { partsTotal, extrasAll, extrasInvest, totalCost, sell, profit, pct };
+    }
+    function renderMkSummary() {
+      const box = document.getElementById("mkSummaryBox");
+      if (!box) return;
+      const t = computeMakingTotals();
+      box.innerHTML = `
+        <div class="inv-sum-row"><span>পার্টস মোট খরচ</span><b class="num">৳${t.partsTotal.toFixed(2).replace(/\.00$/,"")}</b></div>
+        <div class="inv-sum-row"><span>অতিরিক্ত খরচ (বানানোর খরচে)</span><b class="num">৳${t.extrasAll.toFixed(2).replace(/\.00$/,"")}</b></div>
+        ${t.extrasInvest > 0 ? `<div class="inv-sum-row" style="font-size:11.5px;color:var(--mute)"><span>এর মধ্যে ইনভেস্টে যোগ হবে</span><b class="num">৳${t.extrasInvest.toFixed(2).replace(/\.00$/,"")}</b></div>` : ""}
+        <div class="inv-sum-row" style="border-top:1px dashed #c6e0b8;padding-top:4px"><span>মোট Making Cost (১ পিসের কেনা)</span><b class="num" style="font-size:15.5px;color:var(--gd)">৳${t.totalCost.toFixed(2).replace(/\.00$/,"")}</b></div>
+        ${t.profit !== null ? `<div class="inv-sum-row"><span>বিক্রয়মূল্য ৳${t.sell} → সম্ভাব্য ${t.profit>=0?"লাভ":"লস"}</span><b class="num" style="color:${t.profit>=0?"var(--gd)":"#dc2626"}">৳${Math.round(t.profit)} (${t.pct}%)</b></div>` : ""}`;
+    }
+    function renderMake() {
+      const prWrap = document.getElementById("mkPartsRows");
+      const exWrap = document.getElementById("mkExtrasRows");
+      if (!prWrap || !exWrap) return;
+      const lb = document.getElementById("mkLinkBadge");
+      if (lb) {
+        if (mkLinkedProdId) {
+          lb.classList.remove("hidden");
+          lb.innerHTML = `🔗 লিংকড স্টোর পণ্য: #${esc(mkLinkedCode)} <button type="button" id="mkUnlinkBtn" style="border:0;background:transparent;color:#b91c1c;font-weight:700;cursor:pointer;font-size:11px">লিংক বাদ</button>`;
+          document.getElementById("mkUnlinkBtn").onclick = () => { mkLinkedProdId = null; mkLinkedCode = ""; renderMake(); };
+        } else lb.classList.add("hidden");
+      }
+      prWrap.innerHTML = mkParts.map((r, i) => `
+        <div class="mk-part-card">
+          <div style="display:flex;gap:6px;align-items:center">
+            <div class="calc-ac-wrap">
+              <input class="adm-inp" data-mkp="name" data-mi="${i}" value="${esc(r.name)}" placeholder="পার্টস খুঁজুন (নাম বা কোড)..." autocomplete="off" />
+              <div class="calc-ac-list hidden" id="mkPartAc-${i}"></div>
+            </div>
+            <button type="button" data-mkpr="${i}" class="cat-ic del">×</button>
+          </div>
+          <div class="mk-part-bot">
+            <div style="display:flex;gap:6px;align-items:center;flex:1;min-width:170px">
+              <input class="adm-inp" type="number" min="0.1" step="0.1" data-mkp="qty" data-mi="${i}" value="${esc(r.qty)}" placeholder="পিস" style="width:72px" />
+              <span style="font-size:12px;color:var(--mute)">× কেনা ৳</span>
+              <input class="adm-inp" type="number" min="0" step="0.01" data-mkp="unitCost" data-mi="${i}" value="${esc(r.unitCost)}" placeholder="দর ৳" style="width:88px" />
+            </div>
+            <b class="num" style="font-size:12.5px;color:var(--gd)">= ৳${(Number(r.qty||0)*Number(r.unitCost||0)).toFixed(2).replace(/\.00$/,"")}</b>
+          </div>
+        </div>`).join("");
+
+      prWrap.querySelectorAll("input").forEach(inp => inp.oninput = () => {
+        const i = Number(inp.dataset.mi), k = inp.dataset.mkp;
+        mkParts[i][k] = inp.value;
+        if (k === "name") {
+          const ac = document.getElementById("mkPartAc-" + i);
+          const q = inp.value.trim().toLowerCase();
+          const matches = q ? allProducts.filter(p => p.name.toLowerCase().includes(q) || String(p.code).toLowerCase().includes(q)).slice(0, 8) : [];
+          if (!matches.length) { ac.classList.add("hidden"); ac.innerHTML = ""; }
+          else {
+            ac.innerHTML = matches.map(p => {
+              const pm = getProdMeta(p);
+              const th = (p.images&&p.images[0]) ? `<img src="${esc(p.images[0])}" style="width:30px;height:30px;border-radius:6px;object-fit:cover;flex-shrink:0;border:1px solid var(--line)" loading="lazy"/>` : `<span style="width:30px;height:30px;border-radius:6px;background:var(--bg);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">⚡</span>`;
+              return `<button type="button" class="calc-ac-item" data-mkpick="${p.id}" data-mki="${i}"><span style="display:flex;align-items:center;gap:7px;min-width:0">${th}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.name)}</b> <small style="color:var(--mute)">#${esc(p.code)}</small></span></span><span style="font-size:11px;font-weight:700;color:${pm.cost_price?"var(--gd)":"#b45309"};white-space:nowrap">${pm.cost_price?"কেনা ৳"+pm.cost_price:"কেনা নেই"}</span></button>`;
+            }).join("");
+            ac.classList.remove("hidden");
+            ac.querySelectorAll("[data-mkpick]").forEach(b => b.onclick = () => {
+              const p = allProducts.find(x => x.id == b.dataset.mkpick);
+              const ii = Number(b.dataset.mki);
+              if (p) {
+                const pm = getProdMeta(p);
+                mkParts[ii].name = p.name;
+                mkParts[ii].code = String(p.code);
+                mkParts[ii].prodId = p.id;
+                mkParts[ii].unitCost = pm.cost_price ? Number(pm.cost_price) : "";
+              }
+              renderMake();
+            });
+          }
+        }
+        renderMkSummary();
+      });
+      prWrap.querySelectorAll("[data-mkpr]").forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.mkpr);
+        if (mkParts.length <= 1) mkParts = [{ name: "", code: "", prodId: null, qty: 1, unitCost: "" }];
+        else mkParts.splice(i, 1);
+        renderMake();
+      });
+
+      exWrap.innerHTML = mkExtras.map((r, i) => `
+        <div class="mk-part-card" style="gap:5px">
+          <div class="mk-ext-row">
+            <input class="adm-inp" data-mke="label" data-ei="${i}" value="${esc(r.label)}" placeholder="খরচের নাম (যেমন: বক্স, তার, গ্লু)" />
+            <input class="adm-inp" type="number" min="0" step="0.01" data-mke="amount" data-ei="${i}" value="${esc(r.amount)}" placeholder="টাকা ৳" />
+            <button type="button" data-mker="${i}" class="cat-ic del">×</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:${r.includeInvest?"var(--gd)":"var(--mute)"};cursor:pointer">
+            <input type="checkbox" data-mkei="${i}" ${r.includeInvest?"checked":""} style="accent-color:#3fa50f;width:14px;height:14px"/>
+            ${r.includeInvest?"ইনভেস্টে যোগ হবে (রেসিপি সেভ করলে)":"শুধু এই পণ্যের বানানোর খরচে থাকবে"}
+          </label>
+        </div>`).join("");
+      exWrap.querySelectorAll("input[data-mke]").forEach(inp => inp.oninput = () => {
+        mkExtras[Number(inp.dataset.ei)][inp.dataset.mke] = inp.value;
+        renderMkSummary();
+      });
+      exWrap.querySelectorAll("input[data-mkei]").forEach(cb => cb.onchange = () => {
+        mkExtras[Number(cb.dataset.mkei)].includeInvest = cb.checked;
+        renderMake();
+      });
+      exWrap.querySelectorAll("[data-mker]").forEach(b => b.onclick = () => {
+        mkExtras.splice(Number(b.dataset.mker), 1);
+        renderMake();
+      });
+      renderMkSummary();
+      renderMkRecipes();
+    }
+    function renderMkRecipes() {
+      const box = document.getElementById("mkRecipeList");
+      if (!box) return;
+      const list = getMakingRecipes();
+      if (!list.length) { box.innerHTML = `<div style="font-size:12.5px;color:var(--mute);text-align:center;padding:12px">এখনো কোনো মেকিং প্রোডাক্ট রেসিপি সেভ হয়নি।</div>`; return; }
+      box.innerHTML = list.map((rc, idx) => `
+        <div class="calc-hist-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <div>
+              <b style="font-size:13.5px">${esc(rc.name)}</b>${rc.code?` <small style="color:var(--mute)">#${esc(rc.code)}</small>`:""}
+              <div style="font-size:11.5px;color:var(--mute)">Making Cost: <b style="color:var(--gd)">৳${rc.totalCost}</b>${rc.sellPrice?` • বিক্রয়: ৳${rc.sellPrice}`:""} • পার্টস: ${(rc.parts||[]).length}টি</div>
+            </div>
+            <div style="display:flex;gap:5px">
+              <button type="button" class="adm-btn" data-mkload="${idx}" style="background:#e7f5dc;color:var(--gd);padding:4px 8px;font-size:11.5px">✏️ লোড</button>
+              <button type="button" class="cat-ic del" data-mkdel="${idx}" title="ডিলিট">🗑️</button>
+            </div>
+          </div>
+        </div>`).join("");
+      box.querySelectorAll("[data-mkload]").forEach(b => b.onclick = () => {
+        const rc = getMakingRecipes()[Number(b.dataset.mkload)];
+        if (!rc) return;
+        document.getElementById("mkName").value = rc.name || "";
+        document.getElementById("mkSellPrice").value = rc.sellPrice || "";
+        mkLinkedProdId = rc.prodId || null;
+        mkLinkedCode = rc.code || "";
+        mkParts = Array.isArray(rc.parts) && rc.parts.length ? JSON.parse(JSON.stringify(rc.parts)) : [{ name: "", code: "", prodId: null, qty: 1, unitCost: "" }];
+        mkExtras = Array.isArray(rc.extras) ? JSON.parse(JSON.stringify(rc.extras)) : [];
+        renderMake();
+        toast("রেসিপি লোড হয়েছে!");
+      });
+      box.querySelectorAll("[data-mkdel]").forEach(b => b.onclick = () => {
+        const idx = Number(b.dataset.mkdel);
+        const rc = getMakingRecipes()[idx];
+        document.getElementById("admDelTitle").textContent = "রেসিপি মুছতে চান?";
+        document.getElementById("admDelMsg").textContent = `"${rc?.name || "রেসিপি"}" ডিলিট করলে আর ফেরত পাওয়া যাবে না।`;
+        const mw = document.getElementById("admDelMw");
+        mw.classList.add("on"); syncScrollLock();
+        document.getElementById("admDelNo").onclick = () => { mw.classList.remove("on"); syncScrollLock(); };
+        document.getElementById("admDelYes").onclick = async () => {
+          mw.classList.remove("on"); syncScrollLock();
+          const cur = getMakingRecipes(); const removed = cur.splice(idx, 1)[0]; saveMakingRecipes(cur);
+          if (removed?.id) await deleteMakingRecipeFromDb(removed.id);
+          renderMkRecipes(); toast("রেসিপি মুছে ফেলা হয়েছে");
+        };
+      });
+    }
+    document.getElementById("mkName")?.addEventListener("input", e => {
+      const ac = document.getElementById("mkProdAc");
+      const q = e.target.value.trim().toLowerCase();
+      const matches = q ? allProducts.filter(p => p.name.toLowerCase().includes(q) || String(p.code).toLowerCase().includes(q)).slice(0, 6) : [];
+      if (!matches.length) { ac.classList.add("hidden"); ac.innerHTML = ""; return; }
+      ac.innerHTML = matches.map(p => {
+        const th = (p.images&&p.images[0]) ? `<img src="${esc(p.images[0])}" style="width:28px;height:28px;border-radius:6px;object-fit:cover;flex-shrink:0;border:1px solid var(--line)" loading="lazy"/>` : `<span style="width:28px;height:28px;border-radius:6px;background:var(--bg);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">⚡</span>`;
+        return `<button type="button" class="calc-ac-item" data-mkmain="${p.id}"><span style="display:flex;align-items:center;gap:7px">${th}<b>${esc(p.name)}</b> <small style="color:var(--mute)">#${esc(p.code)}</small></span><span style="font-size:11px;color:var(--gd);font-weight:700">৳${p.price}</span></button>`;
+      }).join("");
+      ac.classList.remove("hidden");
+      ac.querySelectorAll("[data-mkmain]").forEach(b => b.onclick = () => {
+        const p = allProducts.find(x => x.id == b.dataset.mkmain);
+        if (p) {
+          document.getElementById("mkName").value = p.name;
+          document.getElementById("mkSellPrice").value = p.price || "";
+          mkLinkedProdId = p.id; mkLinkedCode = String(p.code);
+          ac.classList.add("hidden");
+          renderMake();
+        }
+      });
+    });
+    document.getElementById("mkSellPrice")?.addEventListener("input", renderMkSummary);
+    document.getElementById("mkAddPartBtn")?.addEventListener("click", () => { mkParts.push({ name: "", code: "", prodId: null, qty: 1, unitCost: "" }); renderMake(); });
+    document.getElementById("mkAddExtBtn")?.addEventListener("click", () => { mkExtras.push({ label: "", amount: "", includeInvest: false }); renderMake(); });
+    document.getElementById("mkSaveRecipeBtn")?.addEventListener("click", async () => {
+      const name = (document.getElementById("mkName")?.value || "").trim();
+      if (!name) return toast("আগে তৈরি করা পণ্যের নাম লিখুন!");
+      const t = computeMakingTotals();
+      const rec = {
+        id: Date.now(),
+        name,
+        code: mkLinkedCode,
+        prodId: mkLinkedProdId,
+        sellPrice: Number(t.sell || 0),
+        totalCost: Number(t.totalCost.toFixed(2)),
+        parts: mkParts.filter(r => r.name || Number(r.unitCost) > 0),
+        extras: mkExtras.filter(r => r.label || Number(r.amount) > 0),
+        saved_at: new Date().toISOString()
+      };
+      rec.id = String(rec.id);
+      const mrOk = await saveMakingRecipeToDb(rec);
+      // Record ONLY extras marked includeInvest === true into purchase_logs (no double-counting store parts!)
+      if (t.extrasInvest > 0) {
+        const nowIso = new Date().toISOString();
+        const entry = {
+          id: String(Date.now() + 1),
+          created_at: nowIso,
+          monthKey: ymKey(nowIso),
+          title: `মেকিং খরচ: ${name}`,
+          supplier_note: "Making Product Extra Cost",
+          date: new Date().toLocaleString("bn-BD", { dateStyle: "medium", timeStyle: "short" }),
+          ship: 0,
+          goodsTotal: Number(t.extrasInvest.toFixed(2)),
+          grandTotal: Number(t.extrasInvest.toFixed(2)),
+          split: "ratio",
+          avgMode: "last",
+          rows: mkExtras.filter(r => r.includeInvest && Number(r.amount) > 0).map(r => ({ name: r.label || "এক্সট্রা খরচ", qty: 1, base: Number(r.amount), landed: Number(r.amount), lineTotal: Number(r.amount) }))
+        };
+        await savePurchaseLogToDb(entry);
+        renderAdmDash();
+      }
+      renderMkRecipes();
+      toast(t.extrasInvest > 0
+        ? `রেসিপি ${mrOk ? "ডাটাবেজে সেভ" : "লোকাল সেভ"} ও ৳${t.extrasInvest} ইনভেস্টে যোগ হয়েছে!`
+        : (mrOk ? "✅ মেকিং প্রোডাক্ট রেসিপি ডাটাবেজে সেভ হয়েছে!" : "রেসিপি লোকাল সেভ হয়েছে (SQL রান করুন)"));
+    });
+    document.getElementById("mkPushProdBtn")?.addEventListener("click", () => {
+      const name = (document.getElementById("mkName")?.value || "").trim();
+      const t = computeMakingTotals();
+      if (!name) return toast("আগে তৈরি করা পণ্যের নাম লিখুন!");
+      if (t.totalCost <= 0) return toast("অন্তত ১টি পার্টস বা খরচের দাম দিন!");
+      if (mkLinkedProdId) {
+        openAdmProdModal(mkLinkedProdId);
+      } else {
+        openAdmProdModal(null);
+        document.getElementById("apfName").value = name;
+        if (t.sell > 0) document.getElementById("apfPrice").value = t.sell;
+      }
+      document.getElementById("apfCost").value = t.totalCost.toFixed(2).replace(/\.00$/,"");
+      updateProfitBar();
+      toast(`Making Cost ৳${t.totalCost.toFixed(2).replace(/\.00$/,"")} পণ্যে বসানো হয়েছে—সেভ করুন!`);
+    });
+
+
+    // === Manual / Local Order Creator (Walk-in / Offline Orders) ===
+    let noItems = [{ code: "", name: "", sVar: "", qty: 1, price: "" }];
+    function calcNoTotals() {
+      const sub = noItems.reduce((s, r) => s + Math.max(0, Number(r.qty || 0)) * Math.max(0, Number(r.price || 0)), 0);
+      const del = Math.max(0, Number(document.getElementById("noDel")?.value || 0));
+      const disc = Math.max(0, Number(document.getElementById("noDisc")?.value || 0));
+      const tot = Math.max(0, sub + del - disc);
+      return { sub, del, disc, tot };
+    }
+    function renderNoSum() {
+      const box = document.getElementById("noSumBox");
+      if (!box) return;
+      const t = calcNoTotals();
+      box.innerHTML = `
+        <div class="inv-sum-row"><span>পণ্যের সাবটোটাল</span><b class="num">${money(t.sub)}</b></div>
+        <div class="inv-sum-row"><span>ডেলিভারি চার্জ</span><b class="num">+${money(t.del)}</b></div>
+        ${t.disc > 0 ? `<div class="inv-sum-row"><span>ডিসকাউন্ট</span><b class="num" style="color:#dc2626">-${money(t.disc)}</b></div>` : ""}
+        <div class="inv-sum-row" style="border-top:1px dashed #c6e0b8;padding-top:4px"><span>সর্বমোট বিল</span><b class="num" style="font-size:15.5px;color:var(--gd)">${money(t.tot)}</b></div>`;
+    }
+    function renderNoItems() {
+      const box = document.getElementById("noItemsBox");
+      if (!box) return;
+      box.innerHTML = noItems.map((r, i) => `
+        <div class="mk-part-card">
+          <div style="display:flex;gap:6px;align-items:center">
+            <div class="calc-ac-wrap">
+              <input class="adm-inp" data-noi="name" data-ni="${i}" value="${esc(r.name)}" placeholder="পণ্য খুঁজুন (নাম বা কোড)..." autocomplete="off" />
+              <div class="calc-ac-list hidden" id="noAc-${i}"></div>
+            </div>
+            <button type="button" data-nor="${i}" class="cat-ic del">×</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 68px 86px;gap:6px;align-items:center">
+            <input class="adm-inp" data-noi="sVar" data-ni="${i}" value="${esc(r.sVar)}" placeholder="কালার/অপশন (ঐচ্ছিক)" />
+            <input class="adm-inp" type="number" min="1" data-noi="qty" data-ni="${i}" value="${esc(r.qty)}" placeholder="পিস" />
+            <input class="adm-inp" type="number" min="0" step="0.01" data-noi="price" data-ni="${i}" value="${esc(r.price)}" placeholder="দাম ৳" />
+          </div>
+        </div>`).join("");
+
+      box.querySelectorAll("input").forEach(inp => inp.oninput = () => {
+        const i = Number(inp.dataset.ni), k = inp.dataset.noi;
+        noItems[i][k] = inp.value;
+        if (k === "name") {
+          const ac = document.getElementById("noAc-" + i);
+          const q = inp.value.trim().toLowerCase();
+          const matches = q ? allProducts.filter(p => p.name.toLowerCase().includes(q) || String(p.code).toLowerCase().includes(q)).slice(0, 8) : [];
+          if (!matches.length) { ac.classList.add("hidden"); ac.innerHTML = ""; }
+          else {
+            ac.innerHTML = matches.map(p => {
+              const th = (p.images&&p.images[0]) ? `<img src="${esc(p.images[0])}" style="width:30px;height:30px;border-radius:6px;object-fit:cover;flex-shrink:0;border:1px solid var(--line)" loading="lazy"/>` : `<span style="width:30px;height:30px;border-radius:6px;background:var(--bg);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0">⚡</span>`;
+              return `<button type="button" class="calc-ac-item" data-nopick="${p.id}" data-nopi="${i}"><span style="display:flex;align-items:center;gap:7px;min-width:0">${th}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(p.name)}</b> <small style="color:var(--mute)">#${esc(p.code)}</small></span></span><span style="font-size:11px;font-weight:700;color:var(--gd);white-space:nowrap">৳${p.price}</span></button>`;
+            }).join("");
+            ac.classList.remove("hidden");
+            ac.querySelectorAll("[data-nopick]").forEach(b => b.onclick = () => {
+              const p = allProducts.find(x => x.id == b.dataset.nopick);
+              const ii = Number(b.dataset.nopi);
+              if (p) {
+                noItems[ii].code = String(p.code);
+                noItems[ii].name = p.name;
+                noItems[ii].price = Number(p.price || 0);
+              }
+              renderNoItems();
+            });
+          }
+        }
+        renderNoSum();
+      });
+      box.querySelectorAll("[data-nor]").forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.nor);
+        if (noItems.length <= 1) noItems = [{ code: "", name: "", sVar: "", qty: 1, price: "" }];
+        else noItems.splice(i, 1);
+        renderNoItems();
+      });
+      renderNoSum();
+    }
+    document.getElementById("admNewOrdBtn")?.addEventListener("click", () => {
+      document.getElementById("admNewOrdForm").reset();
+      document.getElementById("noArea").value = "local";
+      document.getElementById("noDel").value = 0;
+      document.getElementById("noDisc").value = 0;
+      document.getElementById("noPay").value = "Cash";
+      document.getElementById("noStatus").value = "Delivered";
+      document.getElementById("noOpenMemo").checked = true;
+      noItems = [{ code: "", name: "", sVar: "", qty: 1, price: "" }];
+      renderNoItems();
+      document.getElementById("admNewOrdMw").classList.add("on");
+      syncScrollLock();
+    });
+    document.getElementById("noClose")?.addEventListener("click", () => {
+      document.getElementById("admNewOrdMw").classList.remove("on");
+      syncScrollLock();
+    });
+    document.getElementById("noAddItemBtn")?.addEventListener("click", () => {
+      noItems.push({ code: "", name: "", sVar: "", qty: 1, price: "" });
+      renderNoItems();
+    });
+    document.getElementById("noArea")?.addEventListener("change", e => {
+      const v = e.target.value;
+      if (v === "local") document.getElementById("noDel").value = 0;
+      else if (v === "inside") document.getElementById("noDel").value = Number(settings.delivery_inside ?? 70);
+      else if (v === "outside") document.getElementById("noDel").value = Number(settings.delivery_outside ?? 130);
+      renderNoSum();
+    });
+    document.getElementById("noDel")?.addEventListener("input", renderNoSum);
+    document.getElementById("noDisc")?.addEventListener("input", renderNoSum);
+    document.getElementById("admNewOrdForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = document.getElementById("noName").value.trim();
+      if (!name) return toast("কাস্টমারের নাম দিন!");
+      const cleanItems = noItems
+        .filter(r => r.name.trim() && Number(r.qty) > 0 && r.price !== "")
+        .map(r => ({ code: r.code || "", name: r.name.trim(), sVar: (r.sVar || "").trim(), pVar: "", addons: [], qty: Number(r.qty), price: Number(r.price) }));
+      if (!cleanItems.length) return toast("অন্তত ১টি পণ্য ও তার দাম দিন!");
+      const t = calcNoTotals();
+      const area = document.getElementById("noArea").value;
+      const phone = document.getElementById("noPhone").value.trim() || "Local";
+      const addr = document.getElementById("noAddr").value.trim() || (area === "local" ? "লোকাল / দোকান থেকে" : "");
+      const pay = document.getElementById("noPay").value;
+      const status = document.getElementById("noStatus").value;
+      const orderCode = "SV-" + Math.floor(100000 + Math.random() * 900000);
+      const btn = document.getElementById("noSaveBtn");
+      btn.disabled = true; btn.textContent = "তৈরি হচ্ছে...";
+      const { data: inserted, error } = await db.from("orders").insert({
+        order_code: orderCode,
+        customer_name: name,
+        customer_phone: phone,
+        area: area === "local" ? "inside" : area,
+        address: addr,
+        items: cleanItems,
+        subtotal: t.sub,
+        delivery_charge: t.del,
+        total: t.tot,
+        payment_method: pay,
+        trx_id: "",
+        status: status
+      }).select().single();
+      btn.disabled = false; btn.textContent = "💾 অর্ডার তৈরি করুন";
+      if (error) return toast("অর্ডার তৈরি ব্যর্থ: " + error.message);
+      if (inserted && status === "Delivered") {
+        await handleOrderStockTransition(inserted, "Pending", "Delivered");
+      }
+      document.getElementById("admNewOrdMw").classList.remove("on");
+      syncScrollLock();
+      await loadAdmAll();
+      renderAdmOrds();
+      renderAdmDash();
+      toast(`✅ অর্ডার ${orderCode} তৈরি হয়েছে!`);
+      if (document.getElementById("noOpenMemo").checked && inserted) {
+        openInvoiceEditor(inserted.id);
+      }
+    });
 
     // Boot directly into standalone admin session check
     checkAdmSession();
