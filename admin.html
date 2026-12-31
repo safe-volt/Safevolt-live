@@ -1456,6 +1456,7 @@
     }
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2600); }
     function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function safeUrl(u) { const s = String(u || "").trim(); return /^(https?:\/\/|\/)/i.test(s) ? s : "#"; }
     function money(n) { return "৳" + Number(n || 0); }
     function hasVariants(p) {
       const sv = Array.isArray(p.simple_variants) ? p.simple_variants : [];
@@ -1721,17 +1722,37 @@
     async function deleteMakingRecipeFromDb(id) {
       try { await db.from("making_recipes").delete().eq("id", String(id)); } catch(_) {}
     }
+    async function fetchAllRows(table, orderCol = "created_at", asc = false) {
+      const PAGE = 1000;
+      let out = [], from = 0;
+      while (true) {
+        const { data, error } = await db.from(table).select("*").order(orderCol, { ascending: asc }).range(from, from + PAGE - 1);
+        if (error) return { data: out, error };
+        if (!Array.isArray(data) || !data.length) break;
+        out = out.concat(data);
+        if (data.length < PAGE) break;
+        from += PAGE;
+      }
+      return { data: out, error: null };
+    }
     async function loadAdmAll() {
-      const [{ data: p }, { data: o }, { data: s }, plRes, mrRes] = await Promise.all([
-        db.from("products").select("*").order("created_at", { ascending: false }),
-        db.from("orders").select("*").order("created_at", { ascending: false }),
+      const [pRes, oRes, sRes, plRes, mrRes] = await Promise.all([
+        fetchAllRows("products", "created_at", false),
+        fetchAllRows("orders", "created_at", false),
         db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
-        db.from("purchase_logs").select("*").order("created_at", { ascending: false }),
+        fetchAllRows("purchase_logs", "created_at", false),
         db.from("making_recipes").select("*").order("saved_at", { ascending: false })
       ]);
-      allProducts = p || [];
-      products = allProducts.filter(x => x.is_visible !== false);
-      admOrders = o || [];
+      const p = pRes.data, o = oRes.data, s = sRes.data;
+      if (pRes.error || oRes.error || sRes.error) {
+        const msg = (pRes.error || oRes.error || sRes.error).message || "অজানা ত্রুটি";
+        toast("⚠️ ডাটাবেস লোড ব্যর্থ: " + msg);
+      }
+      if (!pRes.error) {
+        allProducts = p || [];
+        products = allProducts.filter(x => x.is_visible !== false);
+      }
+      if (!oRes.error) admOrders = o || [];
       if (s) {
         settings = { ...settings, ...s };
         if (Array.isArray(s.hidden_cats)) localStorage.setItem("sv_hidden_cats", JSON.stringify(s.hidden_cats));
@@ -1908,7 +1929,7 @@
             <div class="bs-bar-bg"><div class="bs-bar" style="width:${pct}%"></div></div>
           </div>
           <div class="bs-right">
-            <b class="num">${it.qty} পিস</b>
+            <b class="num">${esc(Number(it.qty || 0))} পিস</b>
             <small class="num">${money(it.rev)}</small>
           </div>
         </div>`;
@@ -2257,7 +2278,7 @@
         const h = phMap[o.customer_phone] || { total:1, cancel:0 };
         const badge = h.cancel >= 1 ? `<span class="pill-risk">🚨 ${h.cancel}টি ক্যানসেল (মোট ${h.total})</span>` : (h.total >= 2 ? `<span class="pill-warn">⚠️ একই নম্বর (${h.total} বার)</span>` : "");
         const itemsArr = Array.isArray(o.items) ? o.items : [];
-        const itemsTxt = itemsArr.map(i => { const vt=[i.sVar,i.pVar,fmtAddons(i.addons)].filter(Boolean).join(", "); return `• ${esc(i.name)}${vt?` (${esc(vt)})`:""} × ${i.qty} = <b class="num">${money(Number(i.price||0)*Number(i.qty||1))}</b>`; }).join("<br>");
+        const itemsTxt = itemsArr.map(i => { const vt=[i.sVar,i.pVar,fmtAddons(i.addons)].filter(Boolean).join(", "); return `• ${esc(i.name)}${vt?` (${esc(vt)})`:""} × ${esc(Number(i.qty || 1))} = <b class="num">${money(Number(i.price||0)*Number(i.qty||1))}</b>`; }).join("<br>");
         return `
         <div class="ao-card">
           <div class="ao-top" data-aotog="${o.id}">
@@ -2335,16 +2356,22 @@
         const o = admOrders.find(x => x.id === delId);
         document.getElementById("admDelTitle").textContent = "অর্ডারটি মুছতে চান?";
         document.getElementById("admDelMsg").textContent = o
-          ? `"${o.order_code}" (${o.customer_name}) অর্ডারটি ডিলিট করলে আর ফেরত পাওয়া যাবে না।`
+          ? (o.status === "Delivered" && getOrdFin(o).stock_deducted
+              ? `"${o.order_code}" (${o.customer_name}) একটি Delivered অর্ডার। ডিলিট করলে স্টক ও মেকিং ইনভেস্ট অটোমেটিক ফেরত যাবে এবং অর্ডারটি মুছে যাবে।`
+              : `"${o.order_code}" (${o.customer_name}) অর্ডারটি ডিলিট করলে আর ফেরত পাওয়া যাবে না।`)
           : "ডিলিট করলে এই অর্ডারটি আর ফেরত পাওয়া যাবে না।";
         const mw = document.getElementById("admDelMw");
         mw.classList.add("on"); syncScrollLock();
         document.getElementById("admDelNo").onclick = () => { mw.classList.remove("on"); syncScrollLock(); };
         document.getElementById("admDelYes").onclick = async () => {
           mw.classList.remove("on"); syncScrollLock();
+          if (o && o.status === "Delivered" && getOrdFin(o).stock_deducted) {
+            await handleOrderStockTransition(o, "Delivered", "Cancelled");
+          }
           const { error } = await db.from("orders").delete().eq("id", delId);
           if (error) return toast("ডিলিট ব্যর্থ: " + error.message);
-          await loadAdmAll(); renderAdmOrds(); toast("অর্ডার ডিলিট হয়েছে");
+          await loadAdmAll(); renderAdmOrds(); renderAdmProds(); renderAdmDash();
+          toast(o && o.status === "Delivered" ? "অর্ডার ডিলিট ও স্টক/ইনভেস্ট ফেরত হয়েছে" : "অর্ডার ডিলিট হয়েছে");
         };
       });
       document.querySelectorAll("[data-inv]").forEach(b => b.onclick = () => openInvoiceEditor(Number(b.dataset.inv)));
@@ -2426,7 +2453,7 @@
               <div>
                 <div style="font-size:24px;font-weight:700;color:#163f06;line-height:1.1">${shop}</div>
                 <div style="font-size:12px;font-weight:700;color:#3a9e0c;margin-top:2px">${tag}</div>
-                <div style="font-size:11.5px;color:#526155;margin-top:2px">WhatsApp: <b>${wa}</b> • <a href="${fbUrl}" target="_blank" style="color:#1877f2;text-decoration:none;font-weight:700">Facebook: ${shop}</a></div>
+                <div style="font-size:11.5px;color:#526155;margin-top:2px">WhatsApp: <b>${wa}</b> • <a href="${esc(safeUrl(fbUrl))}" target="_blank" style="color:#1877f2;text-decoration:none;font-weight:700">Facebook: ${shop}</a></div>
               </div>
             </div>
             <div style="text-align:right">
@@ -2582,9 +2609,9 @@
           </div>
           <div class="inv-item-bot">
             <input class="adm-inp" data-ik="variant" data-ii="${i}" value="${esc(r.variant)}" placeholder="ভ্যারিয়েন্ট / নোট" />
-            <input class="adm-inp" type="number" data-ik="qty" data-ii="${i}" value="${r.qty}" min="1" placeholder="সংখ্যা" />
+            <input class="adm-inp" type="number" data-ik="qty" data-ii="${i}" value="${esc(Number(r.qty || 1))}" min="1" placeholder="সংখ্যা" />
             <input class="adm-inp" type="number" data-ik="price" data-ii="${i}" value="${r.price}" min="0" placeholder="দর ৳" />
-            <b class="num" id="invLine-${i}" style="font-size:12.5px;color:var(--gd);white-space:nowrap;text-align:right">৳${r.qty*r.price}</b>
+            <b class="num" id="invLine-${i}" style="font-size:12.5px;color:var(--gd);white-space:nowrap;text-align:right">৳${Number(r.qty || 1) * Number(r.price || 0)}</b>
           </div>
         </div>`).join("");
       box.querySelectorAll("input").forEach(inp => inp.oninput = () => {
@@ -3388,7 +3415,7 @@
       const st = document.getElementById("admOStatus").value;
       const rows = admOrders.filter(o => (st === "all" || o.status === st) && (!q || String(o.order_code).toLowerCase().includes(q) || String(o.customer_name).toLowerCase().includes(q) || String(o.customer_phone).includes(q)));
       if (!rows.length) return toast("এক্সপোর্ট করার মতো কোনো অর্ডার নেই");
-      const escCsv = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const escCsv = v => { let s = String(v ?? ""); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
       const header = ["অর্ডার আইডি","তারিখ","কাস্টমার","ফোন","ঠিকানা","পেমেন্ট","TrxID","পণ্য তালিকা","সাবটোটাল","ডেলিভারি চার্জ","মোট","স্ট্যাটাস"];
       const lines = [header.map(escCsv).join(",")];
       rows.forEach(o => {
@@ -4040,7 +4067,7 @@
             ? (totalQty > 0 ? (shipNum * q / totalQty) : 0)
             : (totalGoods > 0 ? (shipNum * line / totalGoods) : (totalQty > 0 ? shipNum * q / totalQty : 0));
         }
-        const shipPer = share / q;
+        const shipPer = q > 0 ? (share / q) : 0;
         const landed = base + shipPer;
         const prod = r.code ? allProducts.find(p => String(p.code) === String(r.code)) : null;
         const pm = prod ? getProdMeta(prod) : null;
@@ -4129,7 +4156,7 @@
             const sug = marginPct > 0 ? Math.round(r.landed * (1 + marginPct / 100)) : 0;
             return `<tr>
               <td><b>${esc(r.name)}</b>${r.code?`<br><small style="color:var(--mute)">#${esc(r.code)}</small>`:""}</td>
-              <td class="num">${r.qty}</td>
+              <td class="num">${esc(Number(r.qty || 0))}</td>
               <td class="num">৳${r.landed}</td>
               <td class="num" style="font-weight:700;color:var(--gd)">৳${r.newAvg}</td>
               <td class="num">${r.sellPrice>0?`৳${r.sellPrice}`:(sug>0?`<small style="color:var(--mute)">~৳${sug}</small>`:"—")}${r.sellPrice>0&&sug>0?`<br><small style="color:var(--mute)">টার্গেট ৳${sug}</small>`:""}</td>
@@ -4255,7 +4282,7 @@
           </div>
           <table class="calc-res-tbl">
             <thead><tr><th>পণ্য</th><th>পিস</th><th style="text-align:right">ল্যান্ডেড / গড়</th></tr></thead>
-            <tbody>${(h.rows||[]).map(r => `<tr><td>${esc(r.name)}${r.code?` <small style="color:var(--mute)">#${esc(r.code)}</small>`:""}</td><td class="num">${r.qty}</td><td class="num" style="text-align:right;font-weight:700;color:var(--gd)">৳${r.landed}${r.newAvg && r.newAvg!==r.landed ? ` / ৳${r.newAvg}` : ""}</td></tr>`).join("")}</tbody>
+            <tbody>${(h.rows||[]).map(r => `<tr><td>${esc(r.name)}${r.code?` <small style="color:var(--mute)">#${esc(r.code)}</small>`:""}</td><td class="num">${esc(Number(r.qty || 0))}</td><td class="num" style="text-align:right;font-weight:700;color:var(--gd)">৳${r.landed}${r.newAvg && r.newAvg!==r.landed ? ` / ৳${r.newAvg}` : ""}</td></tr>`).join("")}</tbody>
           </table>
         </div>`;
       }).join("");
@@ -4434,7 +4461,7 @@
         body.innerHTML = hist.map(h => `
           <div style="margin-bottom:10px">
             <div style="font-size:12px;font-weight:700;color:var(--gd);margin-bottom:4px">${esc(h.title)} <span style="color:var(--mute);font-weight:500">(${esc(h.date)})</span></div>
-            ${(h.rows||[]).map(r => `<button type="button" class="pick-item-btn" data-pickcost="${r.newAvg || r.landed}"><span><b>${esc(r.name)}</b> <small style="color:var(--mute)">(${r.qty} পিস)</small></span><b class="num" style="color:var(--gd)">৳${r.newAvg || r.landed}</b></button>`).join("")}
+            ${(h.rows||[]).map(r => `<button type="button" class="pick-item-btn" data-pickcost="${r.newAvg || r.landed}"><span><b>${esc(r.name)}</b> <small style="color:var(--mute)">(${esc(Number(r.qty || 0))} পিস)</small></span><b class="num" style="color:var(--gd)">৳${r.newAvg || r.landed}</b></button>`).join("")}
           </div>`).join("");
         body.querySelectorAll("[data-pickcost]").forEach(b => b.onclick = () => {
           document.getElementById("apfCost").value = b.dataset.pickcost;
@@ -4637,7 +4664,7 @@
         const linked = rc.prodId ? allProducts.find(p => p.id == rc.prodId) : (rc.code ? allProducts.find(p => String(p.code) === String(rc.code)) : null);
         const isLive = !!(linked && linked.is_visible !== false);
         const extraInv = getRecipeExtraInvestPerUnit(rc);
-        const partsHtml = (rc.parts || []).map(p => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;border-bottom:1px dotted var(--line)"><span>${esc(p.name || "পার্টস")}${p.code?` <small style="color:var(--mute)">#${esc(p.code)}</small>`:""} × ${p.qty}</span><b class="num">৳${(Number(p.qty||0)*Number(p.unitCost||0)).toFixed(2).replace(/\.00$/,"")}</b></div>`).join("");
+        const partsHtml = (rc.parts || []).map(p => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;border-bottom:1px dotted var(--line)"><span>${esc(p.name || "পার্টস")}${p.code?` <small style="color:var(--mute)">#${esc(p.code)}</small>`:""} × ${esc(Number(p.qty || 0))}</span><b class="num">৳${(Number(p.qty||0)*Number(p.unitCost||0)).toFixed(2).replace(/\.00$/,"")}</b></div>`).join("");
         const extrasHtml = (rc.extras || []).map(e => {
           const eq = (e.qty !== undefined && e.qty !== null && e.qty !== "") ? e.qty : 1;
           return `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;border-bottom:1px dotted var(--line)"><span>${esc(e.label || "খরচ")} × ${eq}${e.includeInvest?` <span style="font-size:9.5px;background:#e0f2fe;color:#0369a1;padding:1px 5px;border-radius:99px;font-weight:700">ইনভেস্ট</span>`:""}</span><b class="num">৳${getExtraRowTotal(e).toFixed(2).replace(/\.00$/,"")}</b></div>`;

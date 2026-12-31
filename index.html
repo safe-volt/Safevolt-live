@@ -941,6 +941,7 @@
     }
     function toast(msg) { const el = document.getElementById("toast"); el.textContent = msg; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2000); }
     function esc(s) { return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+    function safeUrl(u) { const s = String(u || "").trim(); return /^(https?:\/\/|\/)/i.test(s) ? s : "#"; }
     function bnToEn(s) { const m = {"০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9"}; return String(s||"").replace(/[০-৯]/g, d=>m[d]).replace(/\D/g,""); }
     function money(n) { return "৳" + Number(n || 0); }
     function openWa(msg) { window.open(`https://wa.me/${String(settings.whatsapp_number||"8801581834535").replace(/\D/g,"")}?text=${encodeURIComponent(msg)}`, "_blank", "noopener"); }
@@ -982,8 +983,8 @@
       } catch(_) {}
       try {
         const [{ data: s, error: se }, { data: p, error: pe }] = await Promise.all([
-          db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
-          db.from("products").select("*").order("created_at", { ascending: false })
+          db.from("store_settings").select("shop_name,tagline,hero_title,hero_subtitle,whatsapp_number,facebook_url,youtube_url,tiktok_url,logo_url,hero_banners,catalogs,notice_enabled,notice_text,hidden_cats,show_def_hero").eq("id", 1).maybeSingle(),
+          db.from("products").select("id,code,name,cat,price,old_price,description,images,in_stock,created_at,is_visible,popularity,variant_label,simple_variants,priced_label,priced_variants,addon_label,addon_options,variant_images,svar_required,pvar_required").order("created_at", { ascending: false })
         ]);
         if (se || pe) throw (se || pe);
         if (s) settings = { ...settings, ...s };
@@ -1636,7 +1637,7 @@
               <div>
                 <div style="font-size:24px;font-weight:700;color:#163f06;line-height:1.1">${shop}</div>
                 <div style="font-size:12px;font-weight:700;color:#3a9e0c;margin-top:2px">${tag}</div>
-                <div style="font-size:11.5px;color:#526155;margin-top:2px">WhatsApp: <b>${wa}</b> • <a href="${fbUrl}" target="_blank" style="color:#1877f2;text-decoration:none;font-weight:700">Facebook: ${shop}</a></div>
+                <div style="font-size:11.5px;color:#526155;margin-top:2px">WhatsApp: <b>${wa}</b> • <a href="${esc(safeUrl(fbUrl))}" target="_blank" style="color:#1877f2;text-decoration:none;font-weight:700">Facebook: ${shop}</a></div>
               </div>
             </div>
             <div style="text-align:right">
@@ -1682,9 +1683,9 @@
                     <b style="color:#162018">${esc(r.name)}</b>
                     ${r.variant ? `<div style="font-size:11px;color:#526155;margin-top:1px">${esc(r.variant)}</div>` : ""}
                   </td>
-                  <td style="padding:8px;border-bottom:1px solid #e3ece0;text-align:center;font-weight:600">${r.qty}</td>
+                  <td style="padding:8px;border-bottom:1px solid #e3ece0;text-align:center;font-weight:600">${esc(Number(r.qty || 1))}</td>
                   <td style="padding:8px 10px;border-bottom:1px solid #e3ece0;text-align:right">৳${r.price}</td>
-                  <td style="padding:8px 10px;border-bottom:1px solid #e3ece0;text-align:right;font-weight:700;color:#163f06">৳${r.qty * r.price}</td>
+                  <td style="padding:8px 10px;border-bottom:1px solid #e3ece0;text-align:right;font-weight:700;color:#163f06">৳${Number(r.qty || 1) * Number(r.price || 0)}</td>
                 </tr>`;
               }).join("")}
             </tbody>
@@ -1728,7 +1729,7 @@
           const dStr = o.saved_at ? new Date(o.saved_at).toLocaleString("bn-BD", { dateStyle:"medium", timeStyle:"short" }) : "";
           const itemsHtml = (o.items || []).map(i => {
             const v = [i.sVar, i.pVar, fmtAddons(i.addons)].filter(Boolean).join(", ");
-            return `<div>• ${esc(i.name)}${v ? ` <span style="color:var(--gd);font-size:12px">(${esc(v)})</span>` : ""} × ${i.qty} = <b class="num">${money(Number(i.price||0) * Number(i.qty||1))}</b></div>`;
+            return `<div>• ${esc(i.name)}${v ? ` <span style="color:var(--gd);font-size:12px">(${esc(v)})</span>` : ""} × ${esc(Number(i.qty || 1))} = <b class="num">${money(Number(i.price||0) * Number(i.qty||1))}</b></div>`;
           }).join("");
           return `<div class="mo-card">
             <div class="mo-top">
@@ -2001,9 +2002,9 @@ ${formatOrderItems(o.items || [])}
                 <div class="ci-name" data-copen="${esc(it.code)}">${esc(it.name)}</div>
                 ${vTxt?`<div class="ci-var">${esc(vTxt)}</div>`:""}
                 <div class="ci-row-flex">
-                  <div class="ci-meta num">${money(it.price)} × ${it.qty} = <b>${money(line)}</b></div>
+                  <div class="ci-meta num">${money(it.price)} × ${esc(Number(it.qty || 1))} = <b>${money(line)}</b></div>
                   <div class="ci-act">
-                    <div class="qty"><button data-cd="${esc(it.key)}">−</button><input class="num" type="number" min="1" value="${it.qty}" data-ci="${esc(it.key)}"/><button data-cp="${esc(it.key)}">+</button></div>
+                    <div class="qty"><button data-cd="${esc(it.key)}">−</button><input class="num" type="number" min="1" value="${esc(Number(it.qty || 1))}" data-ci="${esc(it.key)}"/><button data-cp="${esc(it.key)}">+</button></div>
                     <button data-cask="${esc(it.key)}" style="color:var(--red);font-size:16px">🗑</button>
                   </div>
                 </div>
