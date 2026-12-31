@@ -1788,7 +1788,7 @@ ${formatOrderItems(o.items || [])}
       let selAoIdx = aOpts.map((a, i) => a && a.locked ? i : -1).filter(i => i >= 0); // auto-select locked built-in add-ons
       const getSelAddons = () => selAoIdx.map(i => aOpts[i]).filter(Boolean);
       const getBaseUnit = () => selP ? Number(selP.price) : Number(p.price);
-      const getAddonSum = () => getSelAddons().reduce((s, a) => s + (Number(a.price) || 0), 0);
+      const getAddonSum = () => selAoIdx.reduce((s, i) => s + (aOpts[i] ? Number(aOpts[i].price || 0) : 0), 0);
       const getUnit = () => getBaseUnit() + getAddonSum();
       const curKey = () => cartKey(p.code, selS, selP ? selP.label : "", getSelAddons());
       const curInCart = () => cart.find(c => c.key === curKey());
@@ -1810,7 +1810,7 @@ ${formatOrderItems(o.items || [])}
           ${aOpts.length ? `<button type="button" class="addon-jump" id="aoJump">↓ ${aOpts.length}টি অতিরিক্ত অপশন আছে</button>` : ""}
           ${sVars.length ? `<div class="var-box" id="sVarBox"><span class="var-lbl">${esc(p.variant_label || "কালার / ধরন")}:</span><div class="chips" id="sChips">${sVars.map(v=>`<button type="button" class="chip" data-sv="${esc(v)}">${esc(v)}</button>`).join("")}</div><div class="var-err-msg">অনুগ্রহ করে একটি অপশন সিলেক্ট করুন।</div></div>` : ""}
           ${pVars.length ? `<div class="var-box" id="pVarBox"><span class="var-lbl">${esc(p.priced_label || "অপশন")}:</span><div class="chips" id="pChips">${pVars.map((v,i)=>`<button type="button" class="chip" data-pv="${i}">${esc(v.label)} (${money(v.price)})</button>`).join("")}</div><div class="var-err-msg">অনুগ্রহ করে একটি অপশন সিলেক্ট করুন।</div></div>` : ""}
-          ${aOpts.length ? `<div class="var-box" id="aoBox"><span class="var-lbl">${esc(String(p.addon_label || "অতিরিক্ত অপশন").replace(/\s*\(ঐচ্ছিক\)\s*/g, ""))}:</span><div class="chips" id="aChips">${aOpts.map((v,i)=>{ const lk = !!v.locked; return `<button type="button" class="chip${lk?" on locked":""}" data-ao="${i}"><span class="add-chk">${lk?"🔒":"✓"}</span>${esc(v.label)} <span class="num" style="color:var(--gd)">(+${money(v.price)})</span>${lk?` <small style="font-size:10px;opacity:.8">(বিল্ট-ইন)</small>`:""}</button>`; }).join("")}</div></div>` : ""}
+          ${aOpts.length ? `<div class="var-box" id="aoBox"><span class="var-lbl">${esc(String(p.addon_label || "অতিরিক্ত অপশন").replace(/\s*\(ঐচ্ছিক\)\s*/g, ""))}:</span><div class="chips" id="aChips">${aOpts.map((v,i)=>{ const lk = !!v.locked; return `<button type="button" class="chip${lk?" on locked":""}" data-ao="${i}"><span class="add-chk">${lk?"🔒":"✓"}</span>${esc(v.label)}${lk?` <small style="font-size:10px;opacity:.85">(বিল্ট-ইন)</small>`:` <span class="num" style="color:var(--gd)">(+${money(v.price)})</span>`}</button>`; }).join("")}</div></div>` : ""}
           <p class="m-desc">${esc(p.description || "মানসম্মত ও টেস্টেড পণ্য।")}</p>
           ${p.in_stock ? `<div class="buy"><div class="qty"><button id="mDec">−</button><input id="mQty" class="num" type="number" min="1" value="${qty}"/><button id="mInc">+</button></div><button id="mAdd" class="addbtn" style="flex:1">${curInCart() ? "আপডেট করুন" : "কার্টে যোগ করুন"}</button></div>` : `<button class="addbtn" disabled>স্টক শেষ</button>`}
           <div class="m-act-row">

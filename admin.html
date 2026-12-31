@@ -323,7 +323,23 @@
     /* Embedded Admin Panel */
     #adminWrap { display:none; min-height:100vh; background:#f1f5ef; flex-direction:column; }
     #adminWrap.on { display:flex; }
-    .adm-hdr { position:sticky; top:0; z-index:40; background:var(--ink); color:#fff; }
+    .adm-hdr { position:static; background:var(--ink); color:#fff; }
+    .adm-tabs { position:sticky; top:0; z-index:60; background:var(--ink); border-bottom:1px solid rgba(255,255,255,.08); padding-top:8px !important; }
+    @keyframes svNeonGlow {
+      0%, 100% { box-shadow:0 0 8px rgba(74,222,128,.75), 0 0 18px rgba(34,197,94,.45); }
+      50% { box-shadow:0 0 14px rgba(74,222,128,1), 0 0 26px rgba(34,197,94,.8); }
+    }
+    .adm-tab.has-new-ord { background:#14532d !important; color:#bbf7d0 !important; border:1px solid #4ade80 !important; animation:svNeonGlow 1.5s infinite ease-in-out; }
+    .ao-st-delivered { background:#dcfce7 !important; color:#166534 !important; border:1px solid #86efac !important; }
+    .ao-st-partial { background:#fef9c3 !important; color:#854d0e !important; border:1px solid #fde047 !important; }
+    .ao-st-cancelled { background:#fee2e2 !important; color:#991b1b !important; border:1px solid #fca5a5 !important; }
+    .prod-filter-bar { display:flex; gap:6px; flex-wrap:wrap; width:100%; }
+    .pf-pill { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:99px; padding:5px 12px; font-size:11.5px; font-weight:700; cursor:pointer; }
+    .pf-pill.on { background:var(--g); color:#fff; border-color:var(--g); }
+    .sv-pager { display:flex; justify-content:center; align-items:center; gap:8px; padding:12px 0; font-size:12.5px; font-weight:700; }
+    .sv-pager button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:8px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer; }
+    .sv-pager button:disabled { opacity:.4; cursor:not-allowed; }
+    .calc-hist-body.hidden { display:none; }
     .adm-hdr-in { max-width:1180px; margin:0 auto; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
     .adm-tabs { max-width:1180px; margin:0 auto; padding:0 14px 10px; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
     .adm-tab { padding:6px 13px; border-radius:8px; font-size:13px; font-weight:600; color:rgba(255,255,255,.78); white-space:nowrap; }
@@ -929,6 +945,13 @@
               <select id="admPCat" class="adm-inp" style="max-width:150px"></select>
             </div>
             <button id="admNewProdBtn" class="adm-btn adm-btn-g">+ নতুন পণ্য যোগ করুন</button>
+            <div class="prod-filter-bar" id="admProdFilterBar">
+              <button type="button" class="pf-pill on" data-pf="all">All</button>
+              <button type="button" class="pf-pill" data-pf="live">Live</button>
+              <button type="button" class="pf-pill" data-pf="hide">Hide</button>
+              <button type="button" class="pf-pill" data-pf="instock">In Stock</button>
+              <button type="button" class="pf-pill" data-pf="outstock">Stock Out</button>
+            </div>
           </div>
           <div class="adm-table-wrap">
             <table class="adm-tbl">
@@ -936,18 +959,20 @@
               <tbody id="admProdTbody"></tbody>
             </table>
           </div>
+          <div id="admProdPager"></div>
         </div>
 
         <div id="apane-ords" class="adm-pane">
           <div class="adm-card" style="display:flex;gap:8px;flex-wrap:wrap">
             <input id="admOSearch" class="adm-inp" style="flex:1;min-width:180px" placeholder="অর্ডার আইডি, নাম বা মোবাইল..." />
             <select id="admOStatus" class="adm-inp" style="max-width:160px">
-              <option value="all">সব স্ট্যাটাস</option><option>Pending</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Cancelled</option>
+              <option value="all">সব স্ট্যাটাস</option><option>Pending</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Partial Delivered</option><option>Cancelled</option>
             </select>
             <button type="button" id="admExportCsv" class="adm-btn" style="background:#e7f5dc;border:1px solid #b7dfa0;color:var(--gd);white-space:nowrap">📥 CSV এক্সপোর্ট</button>
             <button type="button" id="admNewOrdBtn" class="adm-btn adm-btn-g" style="white-space:nowrap">+ নতুন অর্ডার</button>
           </div>
           <div class="ao-list" id="admOrdList"></div>
+          <div id="admOrdPager"></div>
         </div>
 
         <div id="apane-cust" class="adm-pane">
@@ -1770,7 +1795,9 @@
         const dbRecs = mrRes.data.map(normalizeRecipeFromDb);
         if (dbRecs.length > 0) saveMakingRecipes(dbRecs);
       }
-      document.getElementById("admPendCnt").textContent = admOrders.filter(x => x.status === "Pending").length;
+      const _pendCnt = admOrders.filter(x => x.status === "Pending").length;
+      document.getElementById("admPendCnt").textContent = _pendCnt;
+      document.querySelector('.adm-tab[data-atab="ords"]')?.classList.toggle("has-new-ord", _pendCnt > 0);
     }
     function switchAdmTab(t) {
       document.querySelectorAll(".adm-pane").forEach(el => el.classList.remove("on"));
@@ -1787,13 +1814,16 @@
     }
     let dashDays = "7";
     function renderAdmDash() {
-      const validOrders = admOrders.filter(o => o.status !== "Cancelled");
-      const sales = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const isDelivStatus = st => st === "Delivered" || st === "Partial Delivered";
+      const validOrders = admOrders.filter(o => isDelivStatus(o.status));
+      const totalRev = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const totalSale = validOrders.reduce((s, o) => s + Math.max(0, Number(o.total || 0) - Number(o.delivery_charge || 0)), 0);
+      const delivCnt = validOrders.length;
       document.getElementById("admKpis").innerHTML = [
-        ["মোট বিক্রি", money(sales)],
-        ["মোট অর্ডার", admOrders.length],
-        ["পেন্ডিং", admOrders.filter(o => o.status === "Pending").length],
-        ["লাইভ / হাইড পণ্য", `${allProducts.filter(p => p.is_visible !== false).length} / ${allProducts.filter(p => p.is_visible === false).length}`]
+        ["Total Revenue", money(Math.round(totalRev))],
+        ["Total Sale (পণ্য)", money(Math.round(totalSale))],
+        ["মোট অর্ডার / Delivered", `${admOrders.length} / ${delivCnt}`],
+        ["পেন্ডিং • লাইভ / হাইড", `${admOrders.filter(o => o.status === "Pending").length} • ${allProducts.filter(p => p.is_visible !== false).length}/${allProducts.filter(p => p.is_visible === false).length}`]
       ].map(([l, v]) => `<div class="adm-kpi"><small>${l}</small><b class="num">${v}</b></div>`).join("");
 
       renderErpSummary();
@@ -2073,6 +2103,13 @@
       });
     }
 
+    let prodFilterMode = "all", prodPage = 1, ordPage = 1, calcHistPage = 1;
+    const SV_PAGE_SIZE = 50;
+    function buildPagerHtml(total, page, kind) {
+      const pages = Math.max(1, Math.ceil(total / SV_PAGE_SIZE));
+      if (pages <= 1) return "";
+      return `<div class="sv-pager"><button type="button" data-pgk="${kind}" data-pg="${page-1}" ${page<=1?"disabled":""}>← আগে</button><span>পেজ ${page} / ${pages} (${total}টি)</span><button type="button" data-pgk="${kind}" data-pg="${page+1}" ${page>=pages?"disabled":""}>পরে →</button></div>`;
+    }
     function renderAdmProds() {
       const badge = document.getElementById("admTotalProdBadge");
       if (badge) badge.textContent = `মোট এন্ট্রি করা পণ্য: ${allProducts.length}টি`;
@@ -2082,7 +2119,20 @@
       sel.innerHTML = cats.map(c => `<option value="${esc(c)}">${c==="ALL"?"সব ক্যাটালগ":esc(c)}</option>`).join("");
       sel.value = cats.includes(cur) ? cur : "ALL";
       const q = (document.getElementById("admPSearch").value||"").trim().toLowerCase();
-      const rows = allProducts.filter(p => hasCat(p, sel.value) && (!q || p.name.toLowerCase().includes(q) || String(p.code).toLowerCase().includes(q)));
+      const _fullRows = allProducts.filter(p => {
+        if (!hasCat(p, sel.value)) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !String(p.code).toLowerCase().includes(q)) return false;
+        if (prodFilterMode === "live" && p.is_visible === false) return false;
+        if (prodFilterMode === "hide" && p.is_visible !== false) return false;
+        if (prodFilterMode === "instock" && !p.in_stock) return false;
+        if (prodFilterMode === "outstock" && p.in_stock) return false;
+        return true;
+      });
+      const _pMax = Math.max(1, Math.ceil(_fullRows.length / SV_PAGE_SIZE));
+      if (prodPage > _pMax) prodPage = _pMax;
+      const rows = _fullRows.slice((prodPage - 1) * SV_PAGE_SIZE, prodPage * SV_PAGE_SIZE);
+      const _pp = document.getElementById("admProdPager");
+      if (_pp) { _pp.innerHTML = buildPagerHtml(_fullRows.length, prodPage, "prod"); _pp.querySelectorAll("[data-pgk='prod']").forEach(b => b.onclick = () => { prodPage = Number(b.dataset.pg); renderAdmProds(); }); }
       document.getElementById("admProdTbody").innerHTML = rows.map(p => `
         <tr data-adm-row="${p.id}" style="cursor:pointer">
           <td style="display:flex;align-items:center;gap:8px">${(p.images&&p.images[0])?`<img class="adm-img-thumb" src="${esc(p.images[0])}" loading="lazy"/>`:`<span class="adm-img-thumb" style="display:inline-flex;align-items:center;justify-content:center;background:var(--bg)">⚡</span>`}<div style="min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">${esc(p.name)}</b><span style="font-size:10.5px;color:var(--mute)">${p.is_visible!==false?"🟢 লাইভ":"🙈 হাইড"} • ${p.in_stock?"স্টক আছে":"শেষ"}${(()=>{const _m=getProdMeta(p);return _m.stock_qty!==null&&_m.stock_qty!==""?` (${_m.stock_qty} পিস)`:""})()}</span></div></td>
@@ -2263,7 +2313,7 @@
     function renderAdmOrds() {
       const q = (document.getElementById("admOSearch").value||"").trim().toLowerCase();
       const st = document.getElementById("admOStatus").value;
-      const sts = ["Pending","Confirmed","Packed","Shipped","Delivered","Cancelled"];
+      const sts = ["Pending","Confirmed","Packed","Shipped","Delivered","Partial Delivered","Cancelled"];
       // Fraud / phone history map
       const phMap = {};
       admOrders.forEach(o => {
@@ -2273,7 +2323,12 @@
         if (o.status === "Cancelled") phMap[ph].cancel++;
       });
 
-      const rows = admOrders.filter(o => (st==="all"||o.status===st) && (!q || o.order_code.toLowerCase().includes(q) || o.customer_name.toLowerCase().includes(q) || o.customer_phone.includes(q)));
+      const _fullOrds = admOrders.filter(o => (st==="all"||o.status===st) && (!q || o.order_code.toLowerCase().includes(q) || (o.customer_name||"").toLowerCase().includes(q) || (o.customer_phone||"").includes(q)));
+      const _oMax = Math.max(1, Math.ceil(_fullOrds.length / SV_PAGE_SIZE));
+      if (ordPage > _oMax) ordPage = _oMax;
+      const rows = _fullOrds.slice((ordPage - 1) * SV_PAGE_SIZE, ordPage * SV_PAGE_SIZE);
+      const _op = document.getElementById("admOrdPager");
+      if (_op) { _op.innerHTML = buildPagerHtml(_fullOrds.length, ordPage, "ord"); _op.querySelectorAll("[data-pgk='ord']").forEach(b => b.onclick = () => { ordPage = Number(b.dataset.pg); renderAdmOrds(); }); }
       document.getElementById("admOrdList").innerHTML = rows.map(o => {
         const h = phMap[o.customer_phone] || { total:1, cancel:0 };
         const badge = h.cancel >= 1 ? `<span class="pill-risk">🚨 ${h.cancel}টি ক্যানসেল (মোট ${h.total})</span>` : (h.total >= 2 ? `<span class="pill-warn">⚠️ একই নম্বর (${h.total} বার)</span>` : "");
@@ -2313,9 +2368,9 @@
             <button type="button" class="adm-btn" data-aonsave="${o.id}" style="background:#e7f5dc;color:var(--gd);padding:6px 10px;font-size:11.5px;white-space:nowrap">নোট সেভ</button>
           </div>
           <div class="ao-actions">
-            <select data-aost="${o.id}" class="adm-inp">${sts.map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
+            <select data-aost="${o.id}" class="adm-inp ${o.status==="Delivered"?"ao-st-delivered":(o.status==="Partial Delivered"?"ao-st-partial":(o.status==="Cancelled"?"ao-st-cancelled":""))}">${sts.map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
             <button data-ccopy="${o.id}" class="adm-btn" style="background:#fef3c7;color:#92400e;white-space:nowrap">📋 কুরিয়ার</button>
-            <button data-inv="${o.id}" class="adm-btn" style="background:#e0f2fe;color:#0369a1;white-space:nowrap">🖨️ মেমো</button>
+            <button data-inv="${o.id}" class="adm-btn" style="background:#e0f2fe;color:#0369a1;white-space:nowrap">✏️ Edit / Memo</button>
             <button data-aod="${o.id}" class="adm-btn" style="background:#fee2e2;color:#b91c1c;white-space:nowrap">ডিলিট</button>
           </div>
         </div>`;
@@ -2613,13 +2668,24 @@
             <input class="adm-inp" type="number" data-ik="price" data-ii="${i}" value="${r.price}" min="0" placeholder="দর ৳" />
             <b class="num" id="invLine-${i}" style="font-size:12.5px;color:var(--gd);white-space:nowrap;text-align:right">৳${Number(r.qty || 1) * Number(r.price || 0)}</b>
           </div>
+          ${(!r.code || !allProducts.some(p => String(p.code) === String(r.code))) ? `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">
+            <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--gd);cursor:pointer">
+              <input type="checkbox" data-iinv="${i}" ${r.include_invest===false?"":"checked"} style="accent-color:#3fa50f;width:14px;height:14px"/>
+              ইনভেস্ট হিসেবে যুক্ত করুন
+            </label>
+            <input class="adm-inp" type="number" step="0.01" min="0" data-ik="unit_cost" data-ii="${i}" value="${esc(r.unit_cost ?? "")}" placeholder="ক্রয় মূল্য ৳ (এই অর্ডারের)" style="max-width:165px;font-size:12px;padding:6px 8px" />
+          </div>` : ""}
         </div>`).join("");
-      box.querySelectorAll("input").forEach(inp => inp.oninput = () => {
+      box.querySelectorAll("input[data-ik]").forEach(inp => inp.oninput = () => {
         const i = Number(inp.dataset.ii), k = inp.dataset.ik;
-        invData[i][k] = (k === "qty" || k === "price") ? Number(inp.value || 0) : inp.value;
+        invData[i][k] = (k === "qty" || k === "price" || k === "unit_cost") ? (inp.value === "" ? "" : Number(inp.value || 0)) : inp.value;
         const ln = document.getElementById("invLine-" + i);
         if (ln) ln.textContent = "৳" + (Number(invData[i].qty || 0) * Number(invData[i].price || 0));
         calcInvTotal();
+      });
+      box.querySelectorAll("input[data-iinv]").forEach(cb => cb.onchange = () => {
+        invData[Number(cb.dataset.iinv)].include_invest = cb.checked;
       });
       box.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => {
         const idx = Number(b.dataset.ir);
@@ -2664,15 +2730,23 @@
     async function saveInvoiceToOrder() {
       if (!invOrderId) return;
       const _ordChk = admOrders.find(x => x.id === invOrderId);
-      if (_ordChk && _ordChk.status === "Delivered") {
-        return toast("⚠️ ডেলিভারি অবস্থায় অর্ডার এডিট করা যাবে না—আগে স্ট্যাটাস বদলে নিন!");
+      if (_ordChk && (_ordChk.status === "Delivered" || _ordChk.status === "Cancelled")) {
+        return toast(_ordChk.status === "Cancelled"
+          ? "🚫 ক্যানসেল্ড অর্ডার এডিট করা যাবে না—এটি শুধু রেফারেন্স!"
+          : "⚠️ ডেলিভারি অবস্থায় অর্ডার এডিট করা যাবে না—আগে স্ট্যাটাস বদলে নিন বা Partial Delivered সিলেক্ট করুন!");
       }
       const d = readInvFormData();
       const delNum = (d.del !== "" && d.del !== null && d.del !== undefined) ? Number(d.del || 0) : 0;
       const tot = Math.max(0, d.sub + delNum - d.disc);
-      const dbItems = d.items.map(r => ({
-        code: r.code || "", name: r.name, sVar: r.variant || "", pVar: "", addons: [], qty: Number(r.qty || 1), price: Number(r.price || 0)
-      }));
+      const dbItems = d.items.map(r => {
+        const obj = { code: r.code || "", name: r.name, sVar: r.variant || "", pVar: "", addons: [], qty: Number(r.qty || 1), price: Number(r.price || 0) };
+        const isStore = r.code && allProducts.some(p => String(p.code) === String(r.code));
+        if (!isStore) {
+          obj.include_invest = r.include_invest !== false;
+          if (r.unit_cost !== "" && r.unit_cost !== null && r.unit_cost !== undefined && Number(r.unit_cost) > 0) obj.unit_cost = Number(r.unit_cost);
+        }
+        return obj;
+      });
       const btn = document.getElementById("invSaveDbBtn");
       btn.disabled = true; btn.textContent = "সেভ হচ্ছে...";
       const { error } = await db.from("orders").update({
@@ -2719,7 +2793,12 @@
       if (error) document.getElementById("admLoginErr").textContent = error.message; else checkAdmSession();
     };
     document.querySelectorAll(".adm-tab").forEach(b => b.onclick = () => switchAdmTab(b.dataset.atab));
-    document.getElementById("admPSearch").oninput = renderAdmProds;
+    document.getElementById("admPSearch").oninput = () => { prodPage = 1; renderAdmProds(); };
+    document.querySelectorAll("#admProdFilterBar [data-pf]").forEach(b => b.onclick = () => {
+      prodFilterMode = b.dataset.pf; prodPage = 1;
+      document.querySelectorAll("#admProdFilterBar [data-pf]").forEach(x => x.classList.toggle("on", x === b));
+      renderAdmProds();
+    });
     document.getElementById("admPCat").onchange = renderAdmProds;
     document.getElementById("admOSearch").oninput = renderAdmOrds;
     document.getElementById("admOStatus").onchange = renderAdmOrds;
@@ -3720,7 +3799,7 @@
     async function handleOrderStockTransition(ord, oldSt, newSt) {
       const fin = getOrdFin(ord);
       const items = Array.isArray(ord.items) ? ord.items : [];
-      if (newSt === "Delivered" && !fin.stock_deducted) {
+      if ((newSt === "Delivered" || newSt === "Partial Delivered") && !fin.stock_deducted) {
         let cnt = 0;
         for (const it of items) {
           const p = findProdByItem(it);
@@ -3738,9 +3817,13 @@
           const perUnitMkInv = mkRec ? getRecipeExtraInvestPerUnit(mkRec) : 0;
           const itemQty = Math.max(1, Number(it.qty || 1));
           const mkInvAmt = Number((perUnitMkInv * itemQty).toFixed(2));
+          const isCustomInv = !p && it.include_invest !== false && cp !== null && Number(cp) > 0;
+          const customInvAmt = isCustomInv ? Number((Number(cp) * itemQty).toFixed(2)) : 0;
           if (mkInvAmt > 0) addedMakeInv += mkInvAmt;
+          if (customInvAmt > 0) addedMakeInv += customInvAmt;
           const out = cp !== null ? { ...it, unit_cost: cp } : { ...it };
           if (mkInvAmt > 0) out.making_invest_added = mkInvAmt;
+          if (customInvAmt > 0) out.custom_invest_added = customInvAmt;
           return out;
         });
         const snapArr = snapItems.map(it => (it.unit_cost !== undefined && it.unit_cost !== null) ? Number(it.unit_cost) : null);
@@ -3756,15 +3839,16 @@
           ? `${cnt}টি পণ্যের স্টক কাটা ও কেনা দাম লক${addedMakeInv > 0 ? ` (+৳${Math.round(addedMakeInv)} মেকিং ইনভেস্ট)` : ""}`
           : (addedMakeInv > 0 ? `কেনা দাম লক ও +৳${Math.round(addedMakeInv)} মেকিং ইনভেস্ট যোগ` : "কেনা দাম লক হয়েছে");
       }
-      if (oldSt === "Delivered" && newSt !== "Delivered" && fin.stock_deducted) {
+      if ((oldSt === "Delivered" || oldSt === "Partial Delivered") && newSt !== "Delivered" && newSt !== "Partial Delivered" && fin.stock_deducted) {
         let cnt = 0;
         let revertMakeInv = 0;
         for (const it of items) {
           const p = findProdByItem(it);
           if (p) { await adjustProductStock(p, Math.max(1, Number(it.qty || 1))); cnt++; }
           if (Number(it.making_invest_added || 0) > 0) revertMakeInv += Number(it.making_invest_added);
+          if (Number(it.custom_invest_added || 0) > 0) revertMakeInv += Number(it.custom_invest_added);
         }
-        const cleanItems = items.map(it => { const c = { ...it }; delete c.unit_cost; delete c.making_invest_added; return c; });
+        const cleanItems = items.map(it => { const c = { ...it }; if (findProdByItem(it)) delete c.unit_cost; delete c.making_invest_added; delete c.custom_invest_added; return c; });
         saveOrdFinLocal(ord, { stock_deducted: false, cost_snap: null });
         ord.stock_deducted = false;
         ord.items = cleanItems;
@@ -3833,10 +3917,11 @@
       const matchFn = /^\d{4}-\d{2}$/.test(periodOrYm)
         ? (ts) => ymKey(ts) === periodOrYm
         : (ts) => matchesErpPeriod(ts, periodOrYm);
-      const validOrders = admOrders.filter(o => o.status !== "Cancelled" && o.created_at && matchFn(o.created_at));
+      const validOrders = admOrders.filter(o => (o.status === "Delivered" || o.status === "Partial Delivered") && o.created_at && matchFn(o.created_at));
       const logs = getCalcHistory().filter(l => matchFn(l.created_at || l.id));
       const invest = periodOrYm === "all" ? getLifetimeInvest() : logs.reduce((s, l) => s + Number(l.grandTotal ?? ((l.goodsTotal || 0) + Number(l.ship || 0))), 0);
-      const sales = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const revenue = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
+      const sales = validOrders.reduce((s, o) => s + Math.max(0, Number(o.total || 0) - Number(o.delivery_charge || 0)), 0);
       let subsidy = 0, netProfit = 0, missOrds = 0;
       validOrders.forEach(o => {
         const pf = calcOrderProfit(o);
@@ -3844,7 +3929,7 @@
         if (pf.complete) netProfit += pf.netProfit;
         else missOrds++;
       });
-      return { validOrders, logs, invest, sales, subsidy, netProfit, missOrds };
+      return { validOrders, logs, invest, sales, revenue, subsidy, netProfit, missOrds };
     }
     function renderErpSummary() {
       const box = document.getElementById("erpKpis");
@@ -3852,8 +3937,8 @@
       if (!box) return;
       const r = computePeriodLedger(erpPeriod);
       box.innerHTML = [
-        ["ইনভেস্ট (চালান)", money(Math.round(r.invest)), ""],
-        ["মোট বিক্রি", money(Math.round(r.sales)), ""],
+        ["Total Invest", money(Math.round(r.invest)), ""],
+        ["Total Sale (পণ্য)", money(Math.round(r.sales)), ""],
         ["ডেলিভারি ভর্তুকি", (r.subsidy >= 0 ? "" : "-") + money(Math.round(Math.abs(r.subsidy))), r.subsidy > 0 ? "warn" : ""],
         ["আসল নেট লাভ", money(Math.round(r.netProfit)), r.netProfit < 0 ? "loss" : ""]
       ].map(([l, v, cls]) => `<div class="erp-kpi ${cls}"><small>${l}</small><b class="num">${v}</b></div>`).join("");
@@ -4268,25 +4353,45 @@
       if (!box) return;
       const hist = getCalcHistory();
       if (!hist.length) { box.innerHTML = `<div style="font-size:12.5px;color:var(--mute);text-align:center;padding:12px">এখনো কোনো হিসাব সেভ করা হয়নি।</div>`; return; }
-      box.innerHTML = hist.map((h, hi) => {
+      const _cMax = Math.max(1, Math.ceil(hist.length / SV_PAGE_SIZE));
+      if (calcHistPage > _cMax) calcHistPage = _cMax;
+      const _cStart = (calcHistPage - 1) * SV_PAGE_SIZE;
+      const _cSlice = hist.slice(_cStart, _cStart + SV_PAGE_SIZE);
+      box.innerHTML = _cSlice.map((h, relIdx) => {
+        const hi = _cStart + relIdx;
         const gTot = Number(h.grandTotal ?? ((h.rows || []).reduce((s, r) => s + Number(r.lineTotal || (r.qty * r.base) || 0), 0)));
         return `
         <div class="calc-hist-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-            <div>
-              <b style="font-size:13.5px">${esc(h.title)}</b>${hi===0?` <span style="font-size:10px;background:#e7f5dc;color:var(--gd);padding:1px 6px;border-radius:99px;font-weight:700">সর্বশেষ</span>`:""}
-              <div style="font-size:11px;color:var(--mute)">${esc(h.date)} • খরচ: ৳${h.ship} • মোট: <b style="color:var(--gd)">৳${Math.round(gTot)}</b>${h.cumLifetimeInvest!==null&&h.cumLifetimeInvest!==undefined?` • জমা ইনভেস্ট: <b>৳${Math.round(h.cumLifetimeInvest)}</b>`:""}</div>
-              ${h.supplier_note ? `<div style="font-size:11px;color:var(--mute)">সাপ্লায়ার: ${esc(h.supplier_note)}</div>` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer" data-chtog="${hi}">
+            <div style="min-width:0;flex:1">
+              <b style="font-size:14px">${esc(h.title)}</b>${hi===0?` <span style="font-size:10px;background:#e7f5dc;color:var(--gd);padding:1px 6px;border-radius:99px;font-weight:700">সর্বশেষ</span>`:""}
+              <div style="font-size:11.5px;color:var(--mute)">${esc(h.date)} • মোট: <b style="color:var(--gd)">৳${Math.round(gTot)}</b>${h.cumLifetimeInvest!==null&&h.cumLifetimeInvest!==undefined?` • জমা: <b>৳${Math.round(h.cumLifetimeInvest)}</b>`:""}</div>
             </div>
-            <button type="button" class="cat-ic del" data-chdel="${hi}" title="ডিলিট">🗑️</button>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+              <span style="font-size:11px;font-weight:700;color:var(--gd);background:#e7f5dc;padding:3px 8px;border-radius:99px" id="chLbl-${hi}">বিস্তারিত ▾</span>
+              <button type="button" class="cat-ic del" data-chdel="${hi}" title="ডিলিট">🗑️</button>
+            </div>
           </div>
-          <table class="calc-res-tbl">
-            <thead><tr><th>পণ্য</th><th>পিস</th><th style="text-align:right">ল্যান্ডেড / গড়</th></tr></thead>
-            <tbody>${(h.rows||[]).map(r => `<tr><td>${esc(r.name)}${r.code?` <small style="color:var(--mute)">#${esc(r.code)}</small>`:""}</td><td class="num">${esc(Number(r.qty || 0))}</td><td class="num" style="text-align:right;font-weight:700;color:var(--gd)">৳${r.landed}${r.newAvg && r.newAvg!==r.landed ? ` / ৳${r.newAvg}` : ""}</td></tr>`).join("")}</tbody>
-          </table>
+          <div class="calc-hist-body hidden" id="chBody-${hi}" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">
+            ${h.supplier_note ? `<div style="font-size:12px;color:var(--mute);margin-bottom:6px">নোট: ${esc(h.supplier_note)} • ডেলিভারি খরচ: ৳${h.ship}</div>` : `<div style="font-size:11.5px;color:var(--mute);margin-bottom:6px">ডেলিভারি খরচ: ৳${h.ship}</div>`}
+            <table class="calc-res-tbl">
+              <thead><tr><th style="font-size:12px">পণ্য</th><th style="font-size:12px">পিস</th><th style="font-size:12px;text-align:right">ল্যান্ডেড / গড়</th></tr></thead>
+              <tbody>${(h.rows||[]).map(r => `<tr><td style="font-size:13.5px;font-weight:600">${esc(r.name)}${r.code?` <small style="color:var(--mute);font-weight:500">#${esc(r.code)}</small>`:""}</td><td class="num" style="font-size:13px">${esc(Number(r.qty || 0))}</td><td class="num" style="text-align:right;font-weight:700;color:var(--gd);font-size:13px">৳${r.landed}${r.newAvg && r.newAvg!==r.landed ? ` / ৳${r.newAvg}` : ""}</td></tr>`).join("")}</tbody>
+            </table>
+          </div>
         </div>`;
-      }).join("");
-      box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = () => {
+      }).join("") + buildPagerHtml(hist.length, calcHistPage, "calc");
+      box.querySelectorAll("[data-chtog]").forEach(el => el.onclick = e => {
+        if (e.target.closest("[data-chdel]")) return;
+        const i = el.dataset.chtog;
+        const body = document.getElementById("chBody-" + i);
+        const lbl = document.getElementById("chLbl-" + i);
+        if (!body) return;
+        const hid = body.classList.toggle("hidden");
+        if (lbl) lbl.textContent = hid ? "বিস্তারিত ▾" : "ছোট করুন ▴";
+      });
+      box.querySelectorAll("[data-pgk='calc']").forEach(b => b.onclick = () => { calcHistPage = Number(b.dataset.pg); renderCalcHistory(); });
+      box.querySelectorAll("[data-chdel]").forEach(b => b.onclick = (e) => { e.stopPropagation();
         const idx = Number(b.dataset.chdel);
         const h = getCalcHistory()[idx];
         const isLatest = idx === 0;
