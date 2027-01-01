@@ -2388,6 +2388,18 @@ ${formatOrderItems(o.items || [])}
     syncSvSelects();
     updateFavBadge();
 
+
+    // Lightweight daily visitor counter (1 ping per browser per Bangladesh day)
+    (function countDailyVisit() {
+      try {
+        const bdNow = new Date(Date.now() + 6 * 3600 * 1000);
+        const today = bdNow.toISOString().slice(0, 10);
+        if (localStorage.getItem("sv_visit_day") === today) return;
+        localStorage.setItem("sv_visit_day", today);
+        db.rpc("increment_visit").then(() => {}).catch(() => {});
+      } catch (_) {}
+    })();
+
     initData();
   </script>
 </body>

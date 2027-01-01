@@ -329,7 +329,7 @@
       0%, 100% { box-shadow:0 0 8px rgba(74,222,128,.75), 0 0 18px rgba(34,197,94,.45); }
       50% { box-shadow:0 0 14px rgba(74,222,128,1), 0 0 26px rgba(34,197,94,.8); }
     }
-    .adm-tab.has-new-ord { background:#14532d !important; color:#bbf7d0 !important; border:1px solid #4ade80 !important; animation:svNeonGlow 1.5s infinite ease-in-out; }
+    .adm-tab.has-new-ord { border:1.5px solid #22c55e !important; box-shadow:none !important; }
     .ao-st-delivered { background:#dcfce7 !important; color:#166534 !important; border:1px solid #86efac !important; }
     .ao-st-partial { background:#fef9c3 !important; color:#854d0e !important; border:1px solid #fde047 !important; }
     .ao-st-cancelled { background:#fee2e2 !important; color:#991b1b !important; border:1px solid #fca5a5 !important; }
@@ -482,7 +482,10 @@
     html.dark .sv-mini, html.dark .fav-item, html.dark .mo-card, html.dark .ci { background:#151f18; border-color:var(--line); }
     html.dark .sv-mini:hover { border-color:#3b5e3d; }
     html.dark #empty { background:#151f18 !important; border-color:var(--line) !important; color:var(--mute) !important; }
-    html.dark .modal, html.dark .panel, html.dark .mo-box, html.dark #polMw > div, html.dark #rcpMw > div, html.dark #exitMw > div, html.dark #admDelMw > div { background:#141e17 !important; color:var(--ink) !important; border:1px solid var(--line); }
+    html.dark .modal, html.dark .panel, html.dark .mo-box, html.dark #polMw > div, html.dark #rcpMw > div, html.dark #exitMw > div, html.dark #admDelMw > div, html.dark #admSfMw > div, html.dark #admInfoMw > div { background:#141e17 !important; color:var(--ink) !important; border:1px solid var(--line); }
+    .ao-sf-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;padding:7px 10px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12px;color:#065f46}
+    html.dark .ao-sf-bar{background:#0b261b;border-color:#155e3d;color:#6ee7b7}
+    .ao-sf-code{font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
     html.dark .gal { background:#101913; }
     html.dark .gal .main { background:#101913; border-bottom-color:var(--line); }
     html.dark .md .buy { background:#141e17; border-top-color:var(--line); }
@@ -879,6 +882,7 @@
         <div id="apane-dash" class="adm-pane on">
           <div class="dash-top-grid">
             <div class="adm-kpis" id="admKpis"></div>
+            <div id="admVisitCard" class="adm-card" style="grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:12px 16px"></div>
             <div class="adm-card">
             <div class="dash-head">
               <b style="font-size:14.5px">📊 লাভ-ক্ষতি ও ইনভেস্ট হিসাব</b>
@@ -968,6 +972,7 @@
             <select id="admOStatus" class="adm-inp" style="max-width:160px">
               <option value="all">সব স্ট্যাটাস</option><option>Pending</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Partial Delivered</option><option>Cancelled</option>
             </select>
+            <button type="button" id="admSfBalBtn" class="adm-btn" style="background:#ecfdf5;border:1px solid #6ee7b7;color:#047857;white-space:nowrap">🚚 ব্যালেন্স</button>
             <button type="button" id="admExportCsv" class="adm-btn" style="background:#e7f5dc;border:1px solid #b7dfa0;color:var(--gd);white-space:nowrap">📥 CSV এক্সপোর্ট</button>
             <button type="button" id="admNewOrdBtn" class="adm-btn adm-btn-g" style="white-space:nowrap">+ নতুন অর্ডার</button>
           </div>
@@ -1376,6 +1381,82 @@
       </div>
     </div>
   </div>
+  <!-- Steadfast Courier Booking Confirmation Modal -->
+  <div class="mw" id="admSfMw" style="z-index:85">
+    <div style="background:#fff;border-radius:18px;max-width:460px;width:100%;max-height:92vh;overflow-y:auto;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px">
+        <div>
+          <h3 style="margin:0;font-size:17px">🚚 Steadfast কুরিয়ার বুকিং</h3>
+          <small id="sfOrdSub" style="color:var(--mute);font-size:12px"></small>
+        </div>
+        <button type="button" id="sfCloseBtn" class="adm-btn" style="background:var(--bg);color:var(--ink);padding:5px 10px">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">কাস্টমারের নাম</label>
+          <input id="sfName" class="adm-inp" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">মোবাইল নম্বর (১১ ডিজিট)</label>
+          <input id="sfPhone" class="adm-inp" placeholder="01XXXXXXXXX" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">ডেলিভারি ঠিকানা</label>
+          <textarea id="sfAddr" class="adm-inp" rows="2" style="resize:vertical"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div style="flex:1;min-width:150px">
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">ডেলিভারি ধরন</label>
+            <select id="sfDelType" class="adm-inp">
+              <option value="0">🏠 Home Delivery</option>
+              <option value="1">📍 Point Delivery (Hub)</option>
+            </select>
+          </div>
+          <div style="flex:1;min-width:150px">
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">COD অ্যামাউন্ট ৳</label>
+            <input id="sfCod" type="number" min="0" step="1" class="adm-inp" />
+          </div>
+        </div>
+        <small id="sfCodHint" style="color:var(--mute);font-size:11px;margin-top:-6px;display:block"></small>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <div style="flex:1;min-width:150px">
+            <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">সার্ভিস ধরন</label>
+            <select id="sfSrvType" class="adm-inp">
+              <option value="regular">Regular</option>
+              <option value="pick_and_drop">Pick & Drop</option>
+            </select>
+          </div>
+          <label style="flex:1;min-width:150px;display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;cursor:pointer;margin-top:16px">
+            <input type="checkbox" id="sfExchange" style="width:16px;height:16px;accent-color:var(--gd)" />
+            🔁 Exchange Parcel
+          </label>
+        </div>
+        <small style="color:var(--mute);font-size:11px;margin-top:-6px;display:block">নোট: Exchange ও Pick & Drop অপশন Steadfast API-তে সরাসরি ফিল্ড নেই, তাই কুরিয়ার নোটে [ট্যাগ] আকারে পাঠানো হয়।</small>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">পণ্যের বিবরণ (ঐচ্ছিক)</label>
+          <input id="sfDesc" class="adm-inp" />
+        </div>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:3px">ডেলিভারি নোট (ঐচ্ছিক)</label>
+          <textarea id="sfNote" class="adm-inp" rows="2" style="resize:vertical" placeholder="যেমন: কাস্টমার রাইডারের সামনে চেক করে নেবেন"></textarea>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button type="button" id="sfCancelBtn" class="adm-btn" style="flex:1;background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:11px">বাতিল</button>
+        <button type="button" id="sfSubmitBtn" class="adm-btn adm-btn-g" style="flex:1.4;padding:11px;font-size:14px">🚀 Steadfast-এ পাঠান</button>
+      </div>
+    </div>
+  </div>
+  <!-- Lightweight Info Modal (Fraud Check & Live Tracking) -->
+  <div class="mw" id="admInfoMw" style="z-index:88">
+    <div style="background:#fff;border-radius:18px;max-width:460px;width:100%;max-height:88vh;overflow-y:auto;padding:20px">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:12px">
+        <h3 id="admInfoTitle" style="margin:0;font-size:16.5px">তথ্য</h3>
+        <button type="button" id="admInfoClose" class="adm-btn" style="background:var(--bg);color:var(--ink);padding:5px 10px">✕</button>
+      </div>
+      <div id="admInfoBody" style="font-size:13.5px;line-height:1.55"></div>
+    </div>
+  </div>
   <div id="printArea"></div>
 
   <!-- Pick Cost Price from Saved Calculator Modal -->
@@ -1761,12 +1842,13 @@
       return { data: out, error: null };
     }
     async function loadAdmAll() {
-      const [pRes, oRes, sRes, plRes, mrRes] = await Promise.all([
+      const [pRes, oRes, sRes, plRes, mrRes, vRes] = await Promise.all([
         fetchAllRows("products", "created_at", false),
         fetchAllRows("orders", "created_at", false),
         db.from("store_settings").select("*").eq("id", 1).maybeSingle(),
         fetchAllRows("purchase_logs", "created_at", false),
-        db.from("making_recipes").select("*").order("saved_at", { ascending: false })
+        db.from("making_recipes").select("*").order("saved_at", { ascending: false }),
+        db.from("site_visits").select("visit_date,visit_count").order("visit_date", { ascending: false }).limit(400)
       ]);
       const p = pRes.data, o = oRes.data, s = sRes.data;
       if (pRes.error || oRes.error || sRes.error) {
@@ -1778,6 +1860,7 @@
         products = allProducts.filter(x => x.is_visible !== false);
       }
       if (!oRes.error) admOrders = o || [];
+      if (vRes && !vRes.error && Array.isArray(vRes.data)) admVisits = vRes.data;
       if (s) {
         settings = { ...settings, ...s };
         if (Array.isArray(s.hidden_cats)) localStorage.setItem("sv_hidden_cats", JSON.stringify(s.hidden_cats));
@@ -1812,8 +1895,31 @@
       if (t==="sets") fillAdmSets();
       if (t==="seo") { const inp = document.getElementById("asDriveUrl"); if (inp) inp.value = localStorage.getItem("sv_drive_backup_url") || ""; if (typeof renderBackupMeta === "function") renderBackupMeta(); }
     }
-    let dashDays = "7";
+    let dashDays = "7", admVisits = [];
+    function renderAdmVisits() {
+      const box = document.getElementById("admVisitCard");
+      if (!box) return;
+      const bdNow = new Date(Date.now() + 6 * 3600 * 1000);
+      const today = bdNow.toISOString().slice(0, 10);
+      const month = today.slice(0, 7);
+      let dCnt = 0, mCnt = 0, tCnt = 0;
+      (admVisits || []).forEach(v => {
+        const c = Number(v.visit_count || 0);
+        const dt = String(v.visit_date || "");
+        tCnt += c;
+        if (dt === today) dCnt += c;
+        if (dt.startsWith(month)) mCnt += c;
+      });
+      box.innerHTML = `
+        <div style="font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:6px">👁️ ওয়েবসাইট ভিজিটর</div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13px">
+          <span>আজ: <b class="num" style="color:var(--gd);font-size:15px">${dCnt}</b></span>
+          <span>এই মাস: <b class="num" style="color:var(--gd);font-size:15px">${mCnt}</b></span>
+          <span>মোট: <b class="num" style="font-size:15px">${tCnt}</b></span>
+        </div>`;
+    }
     function renderAdmDash() {
+      renderAdmVisits();
       const isDelivStatus = st => st === "Delivered" || st === "Partial Delivered";
       const validOrders = admOrders.filter(o => isDelivStatus(o.status));
       const totalRev = validOrders.reduce((s, o) => s + Number(o.total || 0), 0);
@@ -2367,8 +2473,20 @@
             <input type="text" class="adm-inp" id="aoNote-${o.id}" value="${esc(getOrdNote(o))}" placeholder="📝 গোপন অর্ডার নোট..." />
             <button type="button" class="adm-btn" data-aonsave="${o.id}" style="background:#e7f5dc;color:var(--gd);padding:6px 10px;font-size:11.5px;white-space:nowrap">নোট সেভ</button>
           </div>
+          ${o.courier_consignment_id ? `<div class="ao-sf-bar">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <b>🚚 Steadfast</b>
+              <span class="ao-sf-code" data-sfcopy="${esc(o.courier_consignment_id)}" title="কপি করতে ক্লিক করুন">CID: ${esc(o.courier_consignment_id)}</span>
+              ${o.courier_tracking_code ? `<span class="ao-sf-code" data-sfcopy="${esc(o.courier_tracking_code)}" title="কপি করতে ক্লিক করুন">Track: ${esc(o.courier_tracking_code)}</span>` : ""}
+              <span style="padding:2px 7px;border-radius:99px;background:#fff;border:1px solid #6ee7b7;font-size:11px;font-weight:700;color:#065f46">${esc(o.courier_status || "in_review")}</span>
+              ${o.courier_booked_at ? `<span style="font-size:10.5px;opacity:.85">(${esc(new Date(o.courier_booked_at).toLocaleString("bn-BD",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))})</span>` : ""}
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" data-sftrack="${o.id}" class="adm-btn" style="background:#fff;border:1px solid #6ee7b7;color:#047857;padding:4px 8px;font-size:11px;white-space:nowrap">📍 ট্র্যাকিং</button><button type="button" data-sfstat="${o.id}" class="adm-btn" style="background:#fff;border:1px solid #6ee7b7;color:#047857;padding:4px 8px;font-size:11px;white-space:nowrap">🔄 স্ট্যাটাস</button></div>
+          </div>` : ""}
           <div class="ao-actions">
             <select data-aost="${o.id}" class="adm-inp ${o.status==="Delivered"?"ao-st-delivered":(o.status==="Partial Delivered"?"ao-st-partial":(o.status==="Cancelled"?"ao-st-cancelled":""))}">${sts.map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select>
+            ${!o.courier_consignment_id && o.status !== "Cancelled" ? `<button type="button" data-sfbook="${o.id}" class="adm-btn" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;white-space:nowrap">🚚 Steadfast</button>` : ""}
+            <button type="button" data-sffraud="${o.id}" class="adm-btn" style="background:#f3e8ff;color:#6b21a8;border:1px solid #d8b4fe;white-space:nowrap">🕵️ Fraud</button>
             <button data-ccopy="${o.id}" class="adm-btn" style="background:#fef3c7;color:#92400e;white-space:nowrap">📋 কুরিয়ার</button>
             <button data-inv="${o.id}" class="adm-btn" style="background:#e0f2fe;color:#0369a1;white-space:nowrap">✏️ Edit / Memo</button>
             <button data-aod="${o.id}" class="adm-btn" style="background:#fee2e2;color:#b91c1c;white-space:nowrap">ডিলিট</button>
@@ -2444,6 +2562,15 @@
         toast("অর্ডার নোট সেভ হয়েছে!");
       });
       document.querySelectorAll("[data-ccopy]").forEach(b => b.onclick = () => copyCourierInfo(Number(b.dataset.ccopy)));
+      document.querySelectorAll("[data-sfbook]").forEach(b => b.onclick = () => openSteadfastModal(Number(b.dataset.sfbook)));
+      document.querySelectorAll("[data-sfstat]").forEach(b => b.onclick = () => checkSteadfastStatus(Number(b.dataset.sfstat), b));
+      document.querySelectorAll("[data-sffraud]").forEach(b => b.onclick = () => runSteadfastFraudCheck(Number(b.dataset.sffraud), b));
+      document.querySelectorAll("[data-sftrack]").forEach(b => b.onclick = () => showSteadfastTracking(Number(b.dataset.sftrack), b));
+      document.querySelectorAll("[data-sfcopy]").forEach(el => el.onclick = () => {
+        const val = el.dataset.sfcopy || "";
+        if (!val) return;
+        navigator.clipboard?.writeText(val).then(() => toast(`কপি হয়েছে: ${val}`)).catch(() => toast(val));
+      });
       if (typeof syncSvSelects === "function") syncSvSelects();
     }
 
@@ -5076,6 +5203,177 @@
 
     // Boot directly into standalone admin session check
     checkAdmSession();
+  
+    // ── Secure Steadfast Courier Integration (via Supabase Edge Function) ──
+    let sfActiveOrderId = null;
+
+    async function callSteadfastEdge(payload) {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session?.access_token) throw new Error("আগে অ্যাডমিন প্যানেলে লগইন করুন।");
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/steadfast-courier`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
+        throw new Error(data.error || `রিকোয়েস্ট ব্যর্থ (HTTP ${res.status})`);
+      }
+      return data;
+    }
+
+    function openSteadfastModal(orderId) {
+      const o = admOrders.find(x => x.id === orderId);
+      if (!o) return;
+      sfActiveOrderId = orderId;
+      document.getElementById("sfOrdSub").textContent = `ইনভয়েস: ${o.order_code} • পেমেন্ট: ${o.payment_method || "COD"} • মোট: ${money(o.total)}`;
+      document.getElementById("sfName").value = o.customer_name || "";
+      document.getElementById("sfPhone").value = o.customer_phone || "";
+      document.getElementById("sfAddr").value = o.address || "";
+      const isCod = String(o.payment_method || "COD").toUpperCase() === "COD";
+      document.getElementById("sfDelType").value = "0";
+      document.getElementById("sfSrvType").value = "regular";
+      document.getElementById("sfExchange").checked = false;
+      document.getElementById("sfCod").value = isCod ? Math.round(Number(o.total || 0)) : 0;
+      document.getElementById("sfCodHint").textContent = isCod ? "(COD অর্ডার)" : "(অগ্রিম পেমেন্ট — প্রয়োজন হলে পরিবর্তন করুন)";
+      const itemsArr = Array.isArray(o.items) ? o.items : [];
+      document.getElementById("sfDesc").value = itemsArr.map(i => `${i.name} x${Number(i.qty || 1)}`).join(", ").slice(0, 220);
+      document.getElementById("sfNote").value = "কাস্টমার রাইডারের সামনে পার্সেল চেক করতে পারবেন।";
+      document.getElementById("admSfMw").classList.add("on");
+      syncScrollLock();
+    }
+
+    function closeSteadfastModal() {
+      sfActiveOrderId = null;
+      document.getElementById("admSfMw").classList.remove("on");
+      syncScrollLock();
+    }
+
+    document.getElementById("sfCloseBtn").onclick = closeSteadfastModal;
+    document.getElementById("sfCancelBtn").onclick = closeSteadfastModal;
+
+    document.getElementById("sfSubmitBtn").onclick = async () => {
+      if (!sfActiveOrderId) return;
+      const btn = document.getElementById("sfSubmitBtn");
+      const oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ পাঠানো হচ্ছে...";
+      try {
+        const res = await callSteadfastEdge({
+          action: "create_order",
+          order_id: sfActiveOrderId,
+          recipient_name: document.getElementById("sfName").value.trim(),
+          recipient_phone: document.getElementById("sfPhone").value.trim(),
+          recipient_address: document.getElementById("sfAddr").value.trim(),
+          cod_amount: Number(document.getElementById("sfCod").value || 0),
+          delivery_type: Number(document.getElementById("sfDelType").value || 0),
+          service_type: document.getElementById("sfSrvType").value || "regular",
+          is_exchange: !!document.getElementById("sfExchange").checked,
+          item_description: document.getElementById("sfDesc").value.trim(),
+          note: document.getElementById("sfNote").value.trim(),
+        });
+        closeSteadfastModal();
+        await loadAdmAll();
+        renderAdmOrds();
+        toast(`✅ বুকিং সফল! CID: ${res.consignment_id} • Track: ${res.tracking_code}`);
+      } catch (err) {
+        toast("⚠️ " + (err.message || "Steadfast বুকিং ব্যর্থ হয়েছে।"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    };
+
+    async function checkSteadfastStatus(orderId, btnEl) {
+      const oldTxt = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳ চেক..."; }
+      try {
+        const res = await callSteadfastEdge({ action: "check_status", order_id: orderId });
+        const o = admOrders.find(x => x.id === orderId);
+        if (o) o.courier_status = res.delivery_status;
+        renderAdmOrds();
+        toast(`🚚 Steadfast স্ট্যাটাস: ${res.delivery_status}`);
+      } catch (err) {
+        toast("⚠️ " + (err.message || "স্ট্যাটাস চেক ব্যর্থ।"));
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldTxt; }
+      }
+    }
+
+    document.getElementById("admSfBalBtn").onclick = async () => {
+      const btn = document.getElementById("admSfBalBtn");
+      const oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "⏳ লোড...";
+      try {
+        const res = await callSteadfastEdge({ action: "get_balance" });
+        toast(`🚚 Steadfast ব্যালেন্স: ৳${Number(res.current_balance || 0)}`);
+      } catch (err) {
+        toast("⚠️ " + (err.message || "ব্যালেন্স চেক ব্যর্থ।"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldTxt;
+      }
+    };
+
+  
+    function showAdmInfo(title, htmlContent) {
+      document.getElementById("admInfoTitle").textContent = title;
+      document.getElementById("admInfoBody").innerHTML = htmlContent;
+      document.getElementById("admInfoMw").classList.add("on");
+      syncScrollLock();
+    }
+    document.getElementById("admInfoClose").onclick = () => {
+      document.getElementById("admInfoMw").classList.remove("on");
+      syncScrollLock();
+    };
+
+    async function runSteadfastFraudCheck(orderId, btnEl) {
+      const o = admOrders.find(x => x.id === orderId);
+      if (!o || !o.customer_phone) return toast("এই অর্ডারে মোবাইল নম্বর নেই।");
+      const oldTxt = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳..."; }
+      try {
+        const res = await callSteadfastEdge({ action: "fraud_check", phone: o.customer_phone });
+        const r = res.result || {};
+        const rows = Object.entries(r).map(([k, v]) => {
+          const valStr = (typeof v === "object" && v !== null) ? JSON.stringify(v) : String(v);
+          return `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="color:var(--mute);font-weight:600">${esc(k)}</span><b style="text-align:right;word-break:break-word">${esc(valStr)}</b></div>`;
+        }).join("");
+        showAdmInfo(
+          `🕵️ Fraud Check — ${res.phone}`,
+          `<div style="margin-bottom:8px;font-size:12px;color:var(--mute)">কাস্টমার: <b>${esc(o.customer_name || "")}</b></div>` +
+          (rows || `<div style="color:var(--mute)">কোনো ডাটা পাওয়া যায়নি।</div>`)
+        );
+      } catch (err) {
+        toast("⚠️ " + (err.message || "Fraud Check ব্যর্থ।"));
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldTxt; }
+      }
+    }
+
+    async function showSteadfastTracking(orderId, btnEl) {
+      const o = admOrders.find(x => x.id === orderId);
+      if (!o?.order_code) return toast("ইনভয়েস কোড পাওয়া যায়নি।");
+      const oldTxt = btnEl ? btnEl.textContent : "";
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "⏳..."; }
+      try {
+        const res = await callSteadfastEdge({ action: "trackings_by_invoice", invoice: o.order_code });
+        const list = Array.isArray(res.tracking) ? res.tracking : [];
+        const html = list.length
+          ? list.slice().reverse().map(t => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="font-weight:600">${esc(t.text || "")}</div><small style="color:var(--mute)">${t.created_at ? esc(new Date(t.created_at).toLocaleString("bn-BD",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})) : ""}</small></div>`).join("")
+          : `<div style="color:var(--mute);text-align:center;padding:16px">এখনো কোনো ট্র্যাকিং আপডেট নেই।</div>`;
+        showAdmInfo(`📍 ট্র্যাকিং হিস্ট্রি — ${o.order_code}`, html);
+      } catch (err) {
+        toast("⚠️ " + (err.message || "ট্র্যাকিং পাওয়া যায়নি।"));
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = oldTxt; }
+      }
+    }
+
   </script>
 </body>
 </html>
